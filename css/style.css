@@ -2105,3 +2105,47 @@ select:focus {
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* ==========================================================================
+   Mobile agradável (2026-12-15): sem overflow, largura útil, toque ≥44px
+   ========================================================================== */
+html, body { overflow-x: clip; max-width: 100%; }
+img { max-width: 100%; }
+.store-footer-brand img { flex-shrink: 0; }
+.store-info-strip span { overflow-wrap: anywhere; }
+.store-footer-info span, .store-footer-rules li { overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .container { padding: 16px 12px 120px; }
+  header { padding: 12px 12px 10px; }
+  .header-top { gap: 6px; }
+  .header-logo { font-size: 25px; gap: 6px; }
+  .header-logo img { width: 40px; height: 40px; }
+  .user-menu-btn, .header-cart-quick-btn { width: 44px; height: 44px; }
+
+  /* Faixa de informações em 2 colunas; endereço e WhatsApp ocupam a linha */
+  .store-info-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    text-align: left;
+    font-size: 12.5px;
+    padding: 12px;
+  }
+  .store-info-strip span:nth-child(5),
+  .store-info-strip span:nth-child(6) { grid-column: 1 / -1; }
+  .store-info-strip a { display: inline-block; padding: 2px 0; }
+
+  /* Catálogo na largura útil, respiro consistente */
+  .produtos-grid { gap: 12px; }
+  .produto-card-boutique { width: 100%; }
+  .produto-thumb-wrap { width: 112px; min-height: 112px; }
+  .btn-comprar-boutique { min-height: 44px; padding-inline: 16px; }
+  .category-chip { min-height: 44px; }
+  .store-search-box input { min-height: 44px; font-size: 16px; }
+
+  /* Rodapé sem estourar e sem ficar sob a barra do carrinho */
+  .store-footer { padding: 22px 4px 110px; margin-top: 26px; }
+  .store-footer-brand { gap: 10px; }
+  .store-footer a { display: inline-block; padding: 3px 0; }
+}
