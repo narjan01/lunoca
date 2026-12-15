@@ -125,13 +125,20 @@ assert.ok(
 );
 console.log('  ✅ Webhook estritamente fail-closed e sem PATCH fallback.');
 
-// 3.4 Payment status desacoplado (read-only e idempotente, sem mutação de estoque ou confirmação)
+// 3.4 Payment status com reconciliação segura: só confirma via RPC atômica
+// quando o Mercado Pago reporta status final e o banco ainda não reflete
+// (webhook perdido). Sem PATCH direto em pedidos.
 const statusContent = fs.readFileSync('functions/api/mercadopago/payment-status.js', 'utf-8');
 assert.ok(
-  !statusContent.includes('confirmar_pagamento_pedido'),
-  '[FALHA] payment-status.js ainda tenta mutar estado ou invocar confirmar_pagamento_pedido!'
+  statusContent.includes('confirmar_pagamento_pedido') &&
+  statusContent.includes("['approved', 'refunded', 'charged_back'].includes(data.status)"),
+  '[FALHA] payment-status.js sem reconciliação restrita a status final do Mercado Pago!'
 );
-console.log('  ✅ payment-status.js desacoplado: endpoint estritamente de consulta (read-only), sem efeito colateral.');
+assert.ok(
+  !statusContent.includes("method: 'PATCH'"),
+  '[FALHA] payment-status.js contém PATCH direto em pedidos!'
+);
+console.log('  ✅ payment-status.js reconcilia via RPC somente com status final do MP, sem PATCH direto.');
 
 // 3.5 Admin payment endpoint existe e está protegido
 const adminPaymentContent = fs.readFileSync('functions/api/admin/orders/payment.js', 'utf-8');
