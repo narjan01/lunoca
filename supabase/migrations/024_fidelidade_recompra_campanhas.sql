@@ -297,7 +297,16 @@ ALTER TABLE public.comunicacoes_cliente
       'VOLTE_A_COMPRAR',
       'CAMPANHA_PASCOA',
       'CAMPANHA_PROMOCIONAL',
-      'LEMBRETE_PONTOS_EXPIRANDO'
+      'LEMBRETE_PONTOS_EXPIRANDO',
+      -- Tipos da migration 039 incluídos para a reinstalação idempotente do
+      -- install.sql não violar linhas já existentes com esses tipos.
+      'PEDIDO_CONFIRMADO',
+      'PAGAMENTO_CONFIRMADO',
+      'PRODUCAO_INICIADA',
+      'PEDIDO_ENTREGUE',
+      'PEDIDO_RETIRADO',
+      'ORCAMENTO_APROVADO',
+      'LEMBRETE_RETIRADA'
     )
   );
 

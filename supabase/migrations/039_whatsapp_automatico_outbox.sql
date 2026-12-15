@@ -300,6 +300,10 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 -- ------------------------------------------------------------------------------
 -- 6. RPC: WHATSAPP_ENFILEIRAR_TRANSACIONAL (INTERNA, FAIL-SAFE, ZERO BLOQUEIO)
 -- ------------------------------------------------------------------------------
+-- DROP prévio: a 040 renomeia p_metadata -> p_payload_extra; sem ele a
+-- reinstalação idempotente do install.sql falha ao recriar com o nome antigo.
+DROP FUNCTION IF EXISTS public.whatsapp_enfileirar_transacional(text, bigint, bigint, timestamptz, jsonb);
+
 CREATE OR REPLACE FUNCTION public.whatsapp_enfileirar_transacional(
   p_tipo TEXT,
   p_pedido_id BIGINT DEFAULT NULL,

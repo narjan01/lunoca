@@ -64,9 +64,12 @@ BEGIN
   END IF;
 
   -- 2. Deduplicação transacional estrita (idempotência por evento)
-  v_chave_idemp := COALESCE(p_tipo, '') || ':' || 
-                   COALESCE(p_pedido_id::TEXT, '0') || ':' || 
-                   COALESCE(p_orcamento_id::TEXT, '0');
+  -- Formato canônico da 039: TIPO:pedido:ID ou TIPO:orcamento:ID
+  IF p_pedido_id IS NOT NULL THEN
+    v_chave_idemp := p_tipo || ':pedido:' || p_pedido_id;
+  ELSE
+    v_chave_idemp := p_tipo || ':orcamento:' || p_orcamento_id;
+  END IF;
 
   SELECT id, status INTO v_existente 
   FROM public.comunicacao_whatsapp_outbox 
