@@ -75,7 +75,7 @@ function mostrarToast(msg, tipo = 'info', duracao = 3800) {
     container = document.createElement('div');
     container.id = 'toast-container-global';
     container.style.position = 'fixed';
-    container.style.bottom = '25px';
+    container.style.bottom = '96px'; // acima da barra flutuante do carrinho
     container.style.left = '50%';
     container.style.transform = 'translateX(-50%)';
     container.style.zIndex = '999999';
@@ -285,7 +285,13 @@ function configurarRegraData() {
   }
   let campo = document.getElementById('data-pedido');
   if (campo) {
-    campo.min = d.toISOString().split('T')[0];
+    const isoLocal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    campo.min = isoLocal;
+    if (!campo.value || campo.value < isoLocal) campo.value = isoLocal;
+    const ajuda = document.getElementById('data-pedido-ajuda');
+    if (ajuda) {
+      ajuda.textContent = `Data mais cedo disponível: ${d.toLocaleDateString('pt-BR')} (mínimo de 2 dias úteis).`;
+    }
   }
 }
 

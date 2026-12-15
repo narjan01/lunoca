@@ -45,7 +45,7 @@ body {
    Header Styles com Efeito Glassmorphism
    ========================================================================== */
 header {
-  background: linear-gradient(135deg, rgba(181, 127, 230, 0.96), rgba(252, 165, 183, 0.96));
+  background: linear-gradient(135deg, #7e3fb8, #b8326b);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--white); 
@@ -2039,3 +2039,43 @@ select:focus {
   }
 }
 
+
+
+/* ==========================================================================
+   Usabilidade (2026-12-15): cabeçalho, faixa de informações, checkout
+   ========================================================================== */
+.header-top { gap: 8px; }
+.header-logo { flex: 0 1 auto; white-space: nowrap; min-width: 0; }
+.header-actions-group { display: flex; gap: 8px; flex-shrink: 0; }
+#user-greeting { opacity: 1; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+@media (max-width: 480px) {
+  .header-logo { font-size: 27px; gap: 7px; }
+  .header-logo img { width: 42px; height: 42px; }
+}
+
+.store-info-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #ebdcf7;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.store-info-strip i { color: var(--primary-dark); margin-right: 4px; }
+.store-info-strip strong { color: var(--text-dark); }
+
+/* Nome do item sempre legível no carrinho */
+.cart-item-info { flex: 1 1 130px; }
+.cart-item-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.cart-item-subtotal { min-width: 0; }
+
+/* Âncoras/foco não ficam sob o cabeçalho fixo */
+.form-group, .panel-card { scroll-margin-top: 130px; }
+
+/* Select de pagamento sem truncar o texto */
+#pagamento { white-space: normal; height: auto; min-height: 48px; }

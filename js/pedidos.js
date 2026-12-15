@@ -22,7 +22,7 @@ function recalcularTotalCheckout() {
     const totalGeral = subtotal + taxa;
 
     const elTotal = document.getElementById('total-carrinho');
-    if (elTotal) elTotal.innerText = totalGeral.toFixed(2);
+    if (elTotal) elTotal.innerText = typeof formatarBRL === 'function' ? formatarBRL(totalGeral) : `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
 
     const elTaxa = document.getElementById('taxa-entrega-display');
     if (elTaxa) {
