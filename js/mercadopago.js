@@ -32,6 +32,34 @@ function salvarMercadoPagoConfig(cfg) {
   }
 }
 
+
+// Carregamento sob demanda do SDK + plugin do Mercado Pago (só no checkout,
+// para não pesar a navegação no cardápio). Falha de rede vira erro tratável.
+let _mpCarregamento = null;
+function carregarScriptMP(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Falha ao carregar ' + src));
+    document.head.appendChild(s);
+  });
+}
+function carregarMercadoPago() {
+  if (window.MercadoPagoPlugin) return Promise.resolve(window.MercadoPagoPlugin);
+  if (!_mpCarregamento) {
+    _mpCarregamento = (async () => {
+      if (typeof window.MercadoPago === 'undefined') {
+        await carregarScriptMP('https://sdk.mercadopago.com/js/v2');
+      }
+      await carregarScriptMP('js/mercadopago-plugin.js?v=2.9.6');
+      if (!window.MercadoPagoPlugin) throw new Error('Plugin do Mercado Pago não inicializou.');
+      return window.MercadoPagoPlugin;
+    })().catch((err) => { _mpCarregamento = null; throw err; });
+  }
+  return _mpCarregamento;
+}
+
 // Iniciar Checkout Transparente após finalizar o pedido
 async function iniciarPagamentoMercadoPago(pedidoId, total, itens, forma, clienteCustom, checkoutToken, expiresAt) {
   const token = checkoutToken || (typeof localStorage !== 'undefined' ? localStorage.getItem('lunoca_checkout_token_' + pedidoId) : null) || null;
@@ -50,11 +78,14 @@ async function iniciarPagamentoMercadoPago(pedidoId, total, itens, forma, client
     }
   };
 
-  if (window.MercadoPagoPlugin && typeof window.MercadoPagoPlugin.iniciarCheckoutTransparente === 'function') {
-    await window.MercadoPagoPlugin.iniciarCheckoutTransparente(orderData);
-  } else {
-    console.error('MercadoPagoPlugin não carregado.');
-    alert('Erro ao carregar módulo de pagamento transparente. Tente novamente.');
+  try {
+    const plugin = await carregarMercadoPago();
+    await plugin.iniciarCheckoutTransparente(orderData);
+  } catch (err) {
+    console.error('Erro ao carregar módulo de pagamento:', err);
+    if (typeof mostrarToast === 'function') {
+      mostrarToast('Erro ao carregar o pagamento. Verifique sua conexão e tente novamente pelo seu pedido.', 'erro');
+    }
   }
 }
 
@@ -71,7 +102,7 @@ function fecharModalMP() {
 
 function copiarTexto(txt, msgSucesso) {
   navigator.clipboard.writeText(txt).then(() => {
-    alert(msgSucesso || 'Copiado para a área de transferência!');
+    if (typeof mostrarToast === 'function') mostrarToast(msgSucesso || 'Copiado para a área de transferência!', 'sucesso');
   }).catch(() => {
     prompt('Copie o texto abaixo:', txt);
   });
