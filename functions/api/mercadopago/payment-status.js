@@ -46,9 +46,9 @@ export async function onRequestGet(context) {
 
     // Validação de titularidade e isolamento multi-tenant do pedido
     let localOrder = null;
+    const supabaseUrl = env.SUPABASE_URL || 'https://xdnlkvbfaacrrhhuaxao.supabase.co';
+    const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
     if (orderId) {
-      const supabaseUrl = env.SUPABASE_URL || 'https://xdnlkvbfaacrrhhuaxao.supabase.co';
-      const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
       if (supabaseUrl && serviceKey) {
         const pedRes = await fetch(`${supabaseUrl}/rest/v1/pedidos?id=eq.${orderId}&select=id,cliente_id,checkout_token,status,status_pagamento`, {
           headers: {
@@ -99,7 +99,45 @@ export async function onRequestGet(context) {
       }
     }
 
-    // Consulta somente leitura estritamente idempotente (confirmação autoritativa via webhook)
+    // Reconciliação: se o Mercado Pago já aprovou/estornou mas o banco ainda
+    // não reflete (webhook perdido ou rejeitado), confirma pela mesma RPC
+    // atômica e idempotente do webhook. O dado do MP é a fonte autoritativa;
+    // a titularidade já foi validada acima.
+    let reconciled = false;
+    const needsSync = Boolean(localOrder && localOrder.status !== 'Confirmado' && localOrder.status_pagamento !== 'pago');
+    if (needsSync && serviceKey && ['approved', 'refunded', 'charged_back'].includes(data.status)) {
+      try {
+        const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/confirmar_pagamento_pedido`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_pedido_id: Number(orderId),
+            p_mercado_pago_payment_id: String(paymentId),
+            p_status: data.status,
+            p_forma_pagamento: data.payment_method_id || 'pix',
+            p_valor: Number(data.transaction_amount || 0),
+            p_origem: 'Reconciliação payment-status'
+          })
+        });
+        if (rpcRes.ok) {
+          reconciled = true;
+          const pedRes = await fetch(`${supabaseUrl}/rest/v1/pedidos?id=eq.${orderId}&select=id,cliente_id,checkout_token,status,status_pagamento`, {
+            headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }
+          });
+          const pedData = await pedRes.json();
+          if (Array.isArray(pedData) && pedData.length > 0) localOrder = pedData[0];
+        } else {
+          console.error('[payment-status] Reconciliação falhou para pedido', orderId, await rpcRes.text());
+        }
+      } catch (e) {
+        console.error('[payment-status] Erro na reconciliação do pedido', orderId, e.message);
+      }
+    }
+
     const isSynced = Boolean(localOrder && (localOrder.status === 'Confirmado' || localOrder.status_pagamento === 'pago'));
     return new Response(JSON.stringify({
       success: true,
@@ -110,7 +148,8 @@ export async function onRequestGet(context) {
       orderId: orderId,
       localStatus: localOrder ? localOrder.status : null,
       localPaymentStatus: localOrder ? localOrder.status_pagamento : null,
-      synced: isSynced
+      synced: isSynced,
+      reconciled
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }
