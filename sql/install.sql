@@ -3,7 +3,7 @@
 -- ==========================================================================
 -- ⚠️  NÃO EDITE ESTE ARQUIVO À MÃO. Ele é gerado por: node scripts/build-sql.mjs
 -- Fonte canônica: sql/baseline/000_baseline_ate_migration_010.sql + supabase/migrations/ (> 010)
--- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql, 045_remover_overload_confirmar_pagamento.sql, 046_corrigir_confirmar_pagamento_jsonb.sql, 047_pedido_status_historico_motivo.sql, 048_kds_avancar_item_novo_estagio.sql, 049_whatsapp_chave_idempotencia_canonica.sql
+-- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql, 045_remover_overload_confirmar_pagamento.sql, 046_corrigir_confirmar_pagamento_jsonb.sql, 047_pedido_status_historico_motivo.sql, 048_kds_avancar_item_novo_estagio.sql, 049_whatsapp_chave_idempotencia_canonica.sql, 050_gateway_webhook_eventos_status.sql
 -- Execução única e idempotente no SQL Editor do Supabase.
 -- ==========================================================================
 
@@ -37842,3 +37842,37 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth, extensions;
 
 REVOKE ALL ON FUNCTION public.whatsapp_enfileirar_transacional(TEXT, BIGINT, BIGINT, TIMESTAMPTZ, JSONB) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.whatsapp_enfileirar_transacional(TEXT, BIGINT, BIGINT, TIMESTAMPTZ, JSONB) TO service_role;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 050_gateway_webhook_eventos_status.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 050 - ALINHA gateway_webhook_eventos DE PRODUÇÃO COM confirmar_pagamento_pedido
+-- ==============================================================================
+-- Em produção a tabela já existia (criada fora das migrations) com a coluna
+-- status_processamento em vez de status. A 045 usou CREATE TABLE IF NOT EXISTS,
+-- então não alterou a tabela existente, e a função da 041/046 quebrava em toda
+-- confirmação com: column "status" does not exist (42703). Resultado: Pix
+-- aprovado no Mercado Pago e pedido eternamente pendente.
+-- Adiciona a coluna status e faz backfill a partir de status_processamento
+-- quando ela existir (produção); em banco limpo é no-op.
+-- ==============================================================================
+
+ALTER TABLE public.gateway_webhook_eventos
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'RECEBIDO';
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'gateway_webhook_eventos'
+      AND column_name = 'status_processamento'
+  ) THEN
+    UPDATE public.gateway_webhook_eventos
+    SET status = status_processamento
+    WHERE status_processamento IS NOT NULL;
+  END IF;
+END $$;
