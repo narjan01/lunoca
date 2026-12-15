@@ -24,8 +24,9 @@ function atualizarBotaoCarrinho() {
   const btnFlutuante = document.getElementById('btn-ver-carrinho');
 
   if (qtdEl) qtdEl.innerText = totalItens;
-  if (valorBtnEl) valorBtnEl.innerText = totalValor.toFixed(2);
-  if (totalEl) totalEl.innerText = totalValor.toFixed(2);
+  const totalFmt = typeof formatarBRL === 'function' ? formatarBRL(totalValor) : `R$ ${totalValor.toFixed(2).replace('.', ',')}`;
+  if (valorBtnEl) valorBtnEl.innerText = totalFmt;
+  if (totalEl) totalEl.innerText = totalFmt;
 
   if (btnFlutuante) {
     btnFlutuante.style.display = totalItens > 0 ? 'flex' : 'none';
@@ -61,11 +62,15 @@ function renderizarItensCheckout() {
     `;
     const btnConfirmar = document.getElementById('btn-confirmar-checkout');
     if (btnConfirmar) btnConfirmar.disabled = true;
+    const formCardVazio = document.getElementById('checkout-form-card');
+    if (formCardVazio) formCardVazio.style.display = 'none';
     return;
   }
 
   const btnConfirmar = document.getElementById('btn-confirmar-checkout');
   if (btnConfirmar) btnConfirmar.disabled = false;
+  const formCard = document.getElementById('checkout-form-card');
+  if (formCard) formCard.style.display = '';
 
   let html = '<div class="cart-items-list">';
   for (let i = 0; i < carrinho.length; i++) {
@@ -90,7 +95,7 @@ function renderizarItensCheckout() {
           }
           return `${k}: ${v.join(', ')}`;
         }
-        return `${k}: ${v}`;
+        return `${k}: ${/^#[0-9a-f]{6}$/i.test(String(v)) ? 'cor personalizada' : v}`;
       }).join(' • ');
 
       resumoPersonalizacaoHtml = `
@@ -102,11 +107,11 @@ function renderizarItensCheckout() {
 
     html += `
       <div class="cart-item-row" data-index="${i}">
-        <img src="${imgUrl}" class="cart-item-img" alt="${nomeSeguro}">
+        <img src="${imgUrl}" class="cart-item-img" alt="${nomeSeguro}" loading="lazy" onerror="this.onerror=null;this.src='img/logo.jpg';">
         <div class="cart-item-info">
           <div class="cart-item-title">${nomeSeguro}</div>
           ${resumoPersonalizacaoHtml}
-          <div class="cart-item-price">R$ ${precoUnit.toFixed(2)} un</div>
+          <div class="cart-item-price">${typeof formatarBRL === 'function' ? formatarBRL(precoUnit) : 'R$ ' + precoUnit.toFixed(2).replace('.', ',')} un</div>
         </div>
         <div class="cart-item-controls">
           <button type="button" class="btn-qty" onclick="alterarQuantidade(${i}, -1)" title="Diminuir quantidade">
@@ -118,7 +123,7 @@ function renderizarItensCheckout() {
           </button>
         </div>
         <div class="cart-item-subtotal">
-          R$ ${subtotal.toFixed(2)}
+          ${typeof formatarBRL === 'function' ? formatarBRL(subtotal) : 'R$ ' + subtotal.toFixed(2).replace('.', ',')}
         </div>
         <button type="button" class="btn-remove-item" onclick="removerItemCarrinho(${i})" title="Remover doce do carrinho">
           <i class="fa-solid fa-trash-can"></i>

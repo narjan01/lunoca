@@ -122,7 +122,8 @@ function renderizarProdutosApp() {
     const p = produtosFiltrados[i];
     const imagemUrl = p.img ? escapeHTML(p.img) : defaultImg;
     const nomeEsc = escapeHTML(p.nome);
-    const descFormatada = p.desc ? escapeHTML(p.desc) : '';
+    const descLimpa = (p.desc || '').replace(/^[^|\n]{0,60}\|\s*R\$\s*[\d.,]+\s*/i, '');
+    const descFormatada = descLimpa ? escapeHTML(descLimpa) : '';
     const precoFormatado = typeof formatarBRL === 'function' ? formatarBRL(p.preco) : `R$ ${parseFloat(p.preco || 0).toFixed(2)}`;
 
     // Badges dinâmicos
@@ -151,9 +152,9 @@ function renderizarProdutosApp() {
     }
 
     html += `
-      <div class="produto-card-boutique" onclick="abrirModalProduto('${p.id}')">
+      <div class="produto-card-boutique" role="button" tabindex="0" aria-label="Ver detalhes de ${nomeEsc}" onclick="abrirModalProduto('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirModalProduto('${p.id}');}">
         <div class="produto-thumb-wrap">
-          <img src="${imagemUrl}" alt="${nomeEsc}" loading="lazy" width="125" height="125">
+          <img src="${imagemUrl}" alt="${nomeEsc}" loading="lazy" width="125" height="125" onerror="this.onerror=null;this.src='img/logo.jpg';">
           ${badgeTag}
         </div>
         <div class="produto-body">
@@ -230,7 +231,9 @@ async function abrirModalProduto(id) {
 
   const precoFormatado = typeof formatarBRL === 'function' ? formatarBRL(p.preco) : `R$ ${parseFloat(p.preco).toFixed(2)}`;
 
-  document.getElementById('modal-img').src = p.img || 'img/logo.jpg';
+  const modalImg = document.getElementById('modal-img');
+  modalImg.onerror = function() { this.onerror = null; this.src = 'img/logo.jpg'; };
+  modalImg.src = p.img || 'img/logo.jpg';
   document.getElementById('modal-nome').innerText = p.nome;
   document.getElementById('modal-preco').innerText = precoFormatado;
   
@@ -286,7 +289,7 @@ async function abrirModalProduto(id) {
     if (!pzErr && pzData && pzData.success && Array.isArray(pzData.campos) && pzData.campos.length > 0) {
       window.personalizacaoCamposAtivos = pzData.campos;
       if (badgePz) {
-        badgePz.textContent = pzData.requer_aprovacao ? 'Revisão manual da confeitaria' : 'Briefing de produção';
+        badgePz.textContent = pzData.requer_aprovacao ? 'Confirmamos os detalhes com você' : 'Personalização';
       }
       renderizarCamposPersonalizacaoCliente(pzData.campos);
       if (containerPz) containerPz.style.display = 'block';
@@ -306,7 +309,8 @@ function renderizarCamposPersonalizacaoCliente(campos) {
   let html = '';
 
   for (const c of campos) {
-    const labelEsc = escapeHTML(c.label);
+    const labelLimpo = String(c.label || '').replace(/\s*\(\s*hex\s*:[^)]*\)/gi, '').replace(/\s+MODIFICADO\s*$/i, '').trim();
+    const labelEsc = escapeHTML(labelLimpo);
     const obgMarker = c.obrigatorio ? '<span style="color:#e11d48; margin-left:2px;">*</span>' : '';
     const placeholderEsc = c.placeholder ? escapeHTML(c.placeholder) : '';
     const ajudaEsc = c.texto_ajuda ? `<div style="font-size:11px; color:#64748b; margin-top:2px;">${escapeHTML(c.texto_ajuda)}</div>` : '';
@@ -334,8 +338,9 @@ function renderizarCamposPersonalizacaoCliente(campos) {
         <div>
           <label style="font-size:12px; font-weight:600; color:#334155; display:block; margin-bottom:3px;">${labelEsc} ${obgMarker}</label>
           <div style="display:flex; align-items:center; gap:8px;">
-            <input type="color" id="pz-input-${c.codigo}" value="#be185d" onchange="document.getElementById('pz-hex-${c.codigo}').value = this.value; window.personalizacaoRespostasAtuais['${c.codigo}'] = this.value;" style="width:38px; height:34px; border:none; border-radius:6px; cursor:pointer;">
-            <input type="text" id="pz-hex-${c.codigo}" value="#be185d" maxlength="7" oninput="if(this.value.startsWith('#') && this.value.length === 7) { document.getElementById('pz-input-${c.codigo}').value = this.value; window.personalizacaoRespostasAtuais['${c.codigo}'] = this.value; }" style="width:80px; font-size:12px; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
+            <input type="color" id="pz-input-${c.codigo}" value="#be185d" onchange="document.getElementById('pz-hex-${c.codigo}').value = this.value; window.personalizacaoRespostasAtuais['${c.codigo}'] = this.value;" style="width:44px; height:38px; border:none; border-radius:6px; cursor:pointer;" aria-label="Escolher cor">
+            <span style="font-size:12px; color:#64748b;">Toque para escolher a cor</span>
+            <input type="hidden" id="pz-hex-${c.codigo}" value="#be185d" maxlength="7" oninput="if(this.value.startsWith('#') && this.value.length === 7) { document.getElementById('pz-input-${c.codigo}').value = this.value; window.personalizacaoRespostasAtuais['${c.codigo}'] = this.value; }" style="width:80px; font-size:12px; padding:6px; border:1px solid #cbd5e1; border-radius:6px;">
           </div>
           ${ajudaEsc}
         </div>
@@ -348,12 +353,11 @@ function renderizarCamposPersonalizacaoCliente(campos) {
           <label style="font-size:12px; font-weight:600; color:#334155; display:block; margin-bottom:3px;">${labelEsc} (Máx: ${maxCores}) ${obgMarker}</label>
           <div id="pz-paleta-${c.codigo}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
             <span style="display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #cbd5e1; border-radius:16px; padding:2px 8px; font-size:11px;">
-              <span style="width:14px; height:14px; border-radius:50%; background:#be185d; display:inline-block;"></span>
-              #be185d
+              <span style="width:16px; height:16px; border-radius:50%; background:#be185d; display:inline-block;" title="Cor escolhida"></span>
             </span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <input type="color" id="pz-picker-${c.codigo}" value="#3b82f6" style="width:34px; height:30px; border:none; border-radius:6px; cursor:pointer;">
+            <input type="color" id="pz-picker-${c.codigo}" value="#be185d" aria-label="Escolher cor" style="width:34px; height:30px; border:none; border-radius:6px; cursor:pointer;">
             <button type="button" class="btn-outline" onclick="adicionarCorPaleta('${c.codigo}', ${maxCores})" style="font-size:11px; padding:4px 10px; border-radius:6px;">
               <i class="fa-solid fa-plus"></i> Adicionar Cor
             </button>
@@ -441,8 +445,7 @@ function renderizarPaletaPills(codigo, maxCores) {
   const lista = window.personalizacaoRespostasAtuais[codigo] || [];
   container.innerHTML = lista.map((cor, idx) => `
     <span style="display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #cbd5e1; border-radius:16px; padding:2px 8px; font-size:11px;">
-      <span style="width:14px; height:14px; border-radius:50%; background:${escapeHTML(cor)}; display:inline-block;"></span>
-      ${escapeHTML(cor)}
+      <span style="width:16px; height:16px; border-radius:50%; background:${escapeHTML(cor)}; display:inline-block;" title="Cor escolhida"></span>
       <span role="button" onclick="removerCorPaleta('${codigo}', ${idx}, ${maxCores})" style="cursor:pointer; color:#ef4444; font-weight:700; margin-left:4px;">&times;</span>
     </span>
   `).join('');

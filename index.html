@@ -63,7 +63,7 @@
 
   <header>
     <div class="header-top">
-      <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; background: rgba(255,255,255,0.22); padding: 5px 11px; border-radius: 20px; font-weight: 600;">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; background: rgba(76,29,149,0.45); padding: 5px 11px; border-radius: 20px; font-weight: 600;">
         <span class="whatsapp-pulse-dot online" style="margin: 0; width: 8px; height: 8px;"></span> Encomendas
       </div> 
       <div class="header-logo" onclick="mostrarTela('menu-section')" style="cursor:pointer;" title="Início">
@@ -126,6 +126,14 @@
           <div class="hero-benefit-item"><i class="fa-solid fa-shield-heart"></i> 100% Artesanal</div>
           <div class="hero-benefit-item"><i class="fa-brands fa-pix" style="color: #0d9488;"></i> PIX ou Cartão até 12x</div>
         </div>
+      </div>
+
+      <!-- Informações essenciais da encomenda -->
+      <div class="store-info-strip" aria-label="Informações de entrega e prazo">
+        <span><i class="fa-solid fa-motorcycle"></i> Entrega <strong>R$ 10,00</strong></span>
+        <span><i class="fa-solid fa-store"></i> Retirada <strong>grátis</strong></span>
+        <span><i class="fa-regular fa-calendar"></i> Prazo mínimo <strong>2 dias úteis</strong></span>
+        <span><i class="fa-brands fa-pix"></i> Pix ou cartão</span>
       </div>
 
       <!-- Barra de Busca & Filtros por Categoria -->
@@ -226,12 +234,12 @@
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 2px solid #f1f5f9;">
           <span style="font-size: 14px; color: #64748b; font-weight: 600;">Total a Pagar:</span>
-          <span style="color: var(--primary-dark); font-size: 22px; font-weight: 800;">R$ <span id="total-carrinho">0.00</span></span>
+          <span style="color: var(--primary-dark); font-size: 22px; font-weight: 800;"><span id="total-carrinho">R$ 0,00</span></span>
         </div>
       </div>
 
       <!-- Card de Dados de Entrega e Pagamento -->
-      <div class="panel-card" style="flex-direction: column; align-items: stretch;">
+      <div class="panel-card" id="checkout-form-card" style="flex-direction: column; align-items: stretch;">
         <!-- Seção 1: Dados do Cliente & WhatsApp -->
         <h3 style="margin-top:0; border-bottom: 2px dashed #eee; padding-bottom: 10px; font-size: 15px; color: var(--text-dark); display: flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-user-check" style="color:var(--primary);"></i> Identificação do Cliente
@@ -251,7 +259,7 @@
           <div class="form-group">
             <label><i class="fa-solid fa-id-card"></i> CPF do Titular <span style="color:red;">*</span></label>
             <input type="text" id="checkout-cpf" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)" required>
-            <span style="font-size:11px; color:#666;">Necessário para PIX / Cartão.</span>
+            <span style="font-size:11px; color:#666;">O Mercado Pago exige o CPF do pagador para gerar o Pix ou processar o cartão.</span>
           </div>
         </div>
 
@@ -276,6 +284,7 @@
         <div class="form-group">
           <label id="label-data-pedido"><i class="fa-regular fa-calendar"></i> Data de Entrega (Mínimo 2 dias úteis)</label>
           <input type="date" id="data-pedido" required>
+          <span id="data-pedido-ajuda" style="font-size:11px; color:#666;">Encomendas com pelo menos 2 dias úteis de antecedência.</span>
         </div>
 
         <!-- Container do Endereco (oculta em caso de retirada) -->
@@ -316,8 +325,8 @@
         <div class="form-group">
           <label><i class="fa-solid fa-money-bill-wave"></i> Forma de Pagamento (Mercado Pago Oficial)</label>
           <select id="pagamento">
-            <option value="pix">Pix Transparente (QR Code na tela + Confirmação Instantânea)</option>
-            <option value="cartao">Cartão de Crédito Transparente (no próprio site até 12x)</option>
+            <option value="pix">Pix (QR Code na tela)</option>
+            <option value="cartao">Cartão de crédito (até 12x)</option>
           </select>
         </div>
         <div style="display: flex; gap: 10px; margin-top: 15px;">
@@ -1505,7 +1514,7 @@
   </div>
   <div id="btn-ver-carrinho" onclick="irParaCheckout()">
     <span style="font-weight: 600;"><i class="fa-solid fa-cart-shopping"></i> Carrinho (<span id="qtd-carrinho">0</span>)</span>
-    <span style="font-weight: bold; background: var(--white); color: var(--text-dark); padding: 5px 12px; border-radius: 20px;">R$ <span id="valor-btn-carrinho">0.00</span></span>
+    <span style="font-weight: bold; background: var(--white); color: var(--text-dark); padding: 5px 12px; border-radius: 20px;"><span id="valor-btn-carrinho">R$ 0,00</span></span>
   </div>
 
   <!-- Scripts Essenciais da Loja -->
