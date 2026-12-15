@@ -222,7 +222,7 @@ async function abrirModalProduto(id) {
 
   // Se o doce tiver controle de estoque e estiver zerado/esgotado
   if (p.controlar_estoque !== false && p.estoque_qtd != null && p.estoque_qtd <= 0) {
-    alert(`O doce "${p.nome}" está temporariamente esgotado.`);
+    mostrarToast(`O doce "${p.nome}" está temporariamente esgotado.`, 'aviso');
     return;
   }
   
@@ -424,7 +424,7 @@ function adicionarCorPaleta(codigo, maxCores) {
   }
   const lista = window.personalizacaoRespostasAtuais[codigo];
   if (lista.length >= maxCores) {
-    alert(`Você já selecionou o limite máximo de ${maxCores} cores.`);
+    mostrarToast(`Você já selecionou o limite máximo de ${maxCores} cores.`, 'aviso');
     return;
   }
   lista.push(novaCor);
@@ -463,7 +463,7 @@ async function uploadReferenciasCliente(input, codigo, tipo, maxImagens) {
   const lista = window.personalizacaoRespostasAtuais[codigo];
 
   if (lista.length + files.length > maxImagens) {
-    alert(`Limite de ${maxImagens} foto(s) excedido para este campo.`);
+    mostrarToast(`Limite de ${maxImagens} foto(s) excedido para este campo.`, 'aviso');
     input.value = '';
     return;
   }
@@ -472,7 +472,7 @@ async function uploadReferenciasCliente(input, codigo, tipo, maxImagens) {
 
   for (const file of files) {
     if (file.size > 10 * 1024 * 1024) {
-      alert(`O arquivo "${file.name}" excede o limite máximo de 10MB.`);
+      mostrarToast(`O arquivo "${file.name}" excede o limite máximo de 10MB.`, 'aviso');
       continue;
     }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -493,7 +493,7 @@ async function uploadReferenciasCliente(input, codigo, tipo, maxImagens) {
       });
     } catch (err) {
       console.error('[Upload Referencia] Erro:', err);
-      alert(`Falha ao enviar "${file.name}": ${err.message}`);
+      mostrarToast(`Falha ao enviar "${file.name}": ${err.message}`, 'erro');
     }
   }
 
@@ -535,7 +535,7 @@ function alterarQtdModalProduto(delta) {
 
   const novaQtd = modalQtdAtual + delta;
   if (delta > 0 && novaQtd > maxDisponivel) {
-    alert(`Apenas ${maxDisponivel} unidade(s) disponível(is) no momento para este doce.`);
+    mostrarToast(`Apenas ${maxDisponivel} unidade(s) disponível(is) no momento para este doce.`, 'aviso');
     return;
   }
 
@@ -577,7 +577,7 @@ function confirmarAdicaoCarrinho() {
   if (itemCarrinho.opcoes && itemCarrinho.opcoes.trim() !== "") {
     const selecionado = document.querySelector('input[name="sabor_escolhido"]:checked');
     if (!selecionado) {
-      alert("Por favor, escolha um sabor para continuar.");
+      mostrarToast("Por favor, escolha um sabor para continuar.", 'aviso');
       return;
     }
     saborEscolhido = selecionado.value;
@@ -611,7 +611,7 @@ function confirmarAdicaoCarrinho() {
         if (Array.isArray(val) && val.length === 0) vazio = true;
 
         if (vazio) {
-          alert(`Por favor, preencha o campo obrigatório: "${campo.label}"`);
+          mostrarToast(`Por favor, preencha o campo obrigatório: "${campo.label}"`, 'aviso');
           return;
         }
       }
@@ -635,7 +635,7 @@ function confirmarAdicaoCarrinho() {
 
     if (qtdJaNoCarrinho + qtdAdicionar > itemCarrinho.estoque_qtd) {
       const restante = Math.max(0, itemCarrinho.estoque_qtd - qtdJaNoCarrinho);
-      alert(`Estoque insuficiente para "${itemCarrinho.nome}". Você já tem ${qtdJaNoCarrinho} na sacola e restam apenas ${restante} disponível(is).`);
+      mostrarToast(`Estoque insuficiente para "${itemCarrinho.nome}". Você já tem ${qtdJaNoCarrinho} na sacola e restam apenas ${restante} disponível(is).`, 'aviso');
       return;
     }
   }
@@ -697,7 +697,7 @@ async function salvarProdutoAdmin() {
   let controlarEstoque = document.getElementById('prod-controlar-estoque') ? document.getElementById('prod-controlar-estoque').checked : true;
   let prontaEntrega = document.getElementById('prod-pronta-entrega') ? document.getElementById('prod-pronta-entrega').checked : false;
   
-  if (!nome || !preco) return alert("Preencha Nome e Preço.");
+  if (!nome || !preco) return mostrarToast("Preencha Nome e Preço.", 'aviso');
   
   const btn = document.getElementById('btn-salvar-produto');
   const textOriginal = btn.innerHTML;
@@ -738,11 +738,11 @@ async function salvarProdutoAdmin() {
     
     if (error) throw error;
     
-    alert("✅ Produto atualizado!");
+    mostrarToast("✅ Produto atualizado!", 'sucesso');
     limparFormProduto();
     await carregarProdutosServidor();
   } catch (error) {
-    alert("Erro ao salvar produto: " + error.message);
+    mostrarToast("Erro ao salvar produto: " + error.message, 'erro');
   } finally {
     btn.innerHTML = textOriginal;
   }
@@ -922,7 +922,7 @@ async function adicionarEtapaKds() {
   const sla = parseInt(slaEl?.value || '15', 10);
 
   if (!praca || isNaN(sla) || sla <= 0) {
-    return alert('Selecione a praça e informe um SLA válido em minutos.');
+    return mostrarToast('Selecione a praça e informe um SLA válido em minutos.', 'aviso');
   }
 
   try {
@@ -933,7 +933,7 @@ async function adicionarEtapaKds() {
       .eq('produto_id', produtoKdsAtual.id);
 
     if (etapasExistentes && etapasExistentes.some(e => e.praca === praca)) {
-      return alert(`A praça "${praca}" já está cadastrada nesta rota. Cada praça pode constar uma única vez.`);
+      return mostrarToast(`A praça "${praca}" já está cadastrada nesta rota. Cada praça pode constar uma única vez.`, 'aviso');
     }
 
     const maxOrdem = (etapasExistentes && etapasExistentes.length > 0)
@@ -954,7 +954,7 @@ async function adicionarEtapaKds() {
 
     await recarregarEtapasKds(produtoKdsAtual.id);
   } catch (err) {
-    alert('Erro ao adicionar etapa na rota: ' + err.message);
+    mostrarToast('Erro ao adicionar etapa na rota: ' + err.message, 'erro');
   }
 }
 
@@ -988,7 +988,7 @@ async function removerEtapaKds(etapaId) {
 
     await recarregarEtapasKds(produtoKdsAtual.id);
   } catch (err) {
-    alert('Erro ao remover etapa: ' + err.message);
+    mostrarToast('Erro ao remover etapa: ' + err.message, 'erro');
   }
 }
 
@@ -1032,7 +1032,7 @@ async function alternarRequerAprovacaoProduto(checked) {
       .eq('id', produtoConfigPzAtual.id);
     if (error) throw error;
   } catch (err) {
-    alert('Erro ao atualizar configuração de aprovação: ' + err.message);
+    mostrarToast('Erro ao atualizar configuração de aprovação: ' + err.message, 'erro');
   }
 }
 
@@ -1114,7 +1114,7 @@ async function adicionarCampoPersonalizacaoAdmin() {
   const extraVal = (document.getElementById('pz-novo-extra')?.value || '').trim();
 
   if (!codigo || !label) {
-    alert('Código e Rótulo são obrigatórios.');
+    mostrarToast('Código e Rótulo são obrigatórios.', 'aviso');
     return;
   }
 
@@ -1150,7 +1150,7 @@ async function adicionarCampoPersonalizacaoAdmin() {
 
     await recarregarCamposPersonalizacaoAdmin(produtoConfigPzAtual.id);
   } catch (err) {
-    alert('Erro ao salvar campo: ' + err.message);
+    mostrarToast('Erro ao salvar campo: ' + err.message, 'erro');
   }
 }
 
@@ -1167,7 +1167,7 @@ async function removerCampoPersonalizacaoAdmin(campoId) {
     if (error) throw error;
     await recarregarCamposPersonalizacaoAdmin(produtoConfigPzAtual.id);
   } catch (err) {
-    alert('Erro ao remover campo: ' + err.message);
+    mostrarToast('Erro ao remover campo: ' + err.message, 'erro');
   }
 }
 

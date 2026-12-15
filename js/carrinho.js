@@ -147,7 +147,7 @@ function alterarQuantidade(index, delta) {
       .filter(it => String(it.id) === String(item.id))
       .reduce((s, it) => s + (parseInt(it.quantidade, 10) || 1), 0);
     if (totalMesmoProd + delta > prodRef.estoque_qtd) {
-      alert(`Quantidade máxima disponível para "${prodRef.nome}" é ${prodRef.estoque_qtd} unidade(s).`);
+      mostrarToast(`Quantidade máxima disponível para "${prodRef.nome}" é ${prodRef.estoque_qtd} unidade(s).`, 'info');
       return;
     }
   }
@@ -174,7 +174,7 @@ function removerItemCarrinho(index) {
 
 function irParaCheckout() {
   if (!carrinho || carrinho.length === 0) {
-    alert("Seu carrinho está vazio! Adicione deliciosos doces antes de continuar.");
+    mostrarToast("Seu carrinho está vazio! Adicione deliciosos doces antes de continuar.", 'aviso');
     mostrarTela('menu-section');
     return;
   }

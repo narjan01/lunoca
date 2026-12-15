@@ -2079,3 +2079,29 @@ select:focus {
 
 /* Select de pagamento sem truncar o texto */
 #pagamento { white-space: normal; height: auto; min-height: 48px; }
+
+/* Rodapé institucional da loja */
+.store-footer {
+  margin-top: 32px;
+  padding: 24px 20px 96px;
+  border-top: 1px solid #f0e2f5;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.store-footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.store-footer-brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.store-footer-brand strong { display: block; color: var(--text-dark); font-size: 16px; }
+.store-footer-brand span { display: block; font-size: 12px; }
+.store-footer-info { font-style: normal; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.store-footer a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+.store-footer a:hover { text-decoration: underline; }
+.store-footer-rules { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.store-footer-copy { margin: 0; font-size: 12px; color: var(--text-light); }
+
+/* Foco visível para teclado (acessibilidade) */
+:focus-visible {
+  outline: 3px solid var(--primary-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

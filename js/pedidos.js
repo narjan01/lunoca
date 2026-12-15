@@ -97,18 +97,18 @@ async function enviarPedido() {
     // Validações
     if (!nomeInput) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return alert("Por favor, informe seu nome completo!");
+        return mostrarToast("Por favor, informe seu nome completo!", 'aviso');
     }
 
     const foneLimpo = whatsappInput.replace(/\D/g, '');
     if (foneLimpo.length < 10 || foneLimpo.length > 11) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return alert("Por favor, informe um WhatsApp válido com DDD (ex: (21) 98765-4321) para acompanhar seu pedido!");
+        return mostrarToast("Por favor, informe um WhatsApp válido com DDD (ex: (21) 98765-4321) para acompanhar seu pedido!", 'aviso');
     }
 
     if (!validarCPF(cpfInput)) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return alert("Por favor, digite um CPF válido e com dígitos verificadores corretos para o pagamento.");
+        return mostrarToast("Por favor, digite um CPF válido e com dígitos verificadores corretos para o pagamento.", 'aviso');
     }
 
     if (modalidade === 'retirada') {
@@ -121,18 +121,18 @@ async function enviarPedido() {
         }
         if (!end) {
             if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-            return alert("Por favor, informe o endereço completo de entrega!");
+            return mostrarToast("Por favor, informe o endereço completo de entrega!", 'aviso');
         }
     }
 
     if (!data) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return alert("Por favor, selecione a data agendada para " + (modalidade === 'retirada' ? 'a retirada!' : 'a entrega!'));
+        return mostrarToast("Por favor, selecione a data agendada para " + (modalidade === 'retirada' ? 'a retirada!' : 'a entrega!'), 'aviso');
     }
 
     if (!carrinho || carrinho.length === 0) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return alert("Seu carrinho está vazio!");
+        return mostrarToast("Seu carrinho está vazio!", 'aviso');
     }
 
     let nomesItens = [];
@@ -286,12 +286,12 @@ async function enviarPedido() {
         if (typeof iniciarPagamentoMercadoPago === 'function') {
             await iniciarPagamentoMercadoPago(pedidoId, totalFinal, itensParaMP, formaPagamento, clienteDados, checkoutToken, expiresAt);
         } else {
-            alert("Pedido Criado com Sucesso! A Lunoca agradece a preferência.");
+            mostrarToast("Pedido Criado com Sucesso! A Lunoca agradece a preferência.", 'sucesso');
             mostrarTela('menu-section');
         }
     } catch (err) {
         console.error(err);
-        alert("Erro ao enviar pedido: " + (err.message || 'Verifique sua conexão.'));
+        mostrarToast("Erro ao enviar pedido: " + (err.message || 'Verifique sua conexão.'), 'erro');
     } finally {
         if (btnConfirmar) {
             btnConfirmar.disabled = false;
@@ -431,7 +431,7 @@ async function atualizarStatusPedido(pedidoId, novoStatus) {
 
     } catch (err) {
         console.error('[Atualizar Status Pedido]:', err);
-        alert("Erro ao atualizar status do pedido: " + (err.message || err));
+        mostrarToast("Erro ao atualizar status do pedido: " + (err.message || err), 'erro');
     }
 }
 
@@ -453,13 +453,13 @@ async function notificarStatusPedidoWhatsApp(pedidoId, novoStatus) {
         }
 
         if (!telefone) {
-            alert(`Status atualizado para: ${novoStatus}. (Cliente sem WhatsApp cadastrado)`);
+            mostrarToast(`Status atualizado para: ${novoStatus}. (Cliente sem WhatsApp cadastrado)`, 'sucesso');
             return;
         }
 
         const cfg = typeof getWhatsAppConfig === 'function' ? getWhatsAppConfig() : { disparoAutomatico: true, provedor: 'direct' };
         if (cfg.disparoAutomatico === false) {
-            alert(`Status atualizado para: ${novoStatus}. (Disparo automático desativado)`);
+            mostrarToast(`Status atualizado para: ${novoStatus}. (Disparo automático desativado)`, 'sucesso');
             return;
         }
 
@@ -509,13 +509,13 @@ async function notificarStatusPedidoWhatsApp(pedidoId, novoStatus) {
             });
             const data = await res.json();
             if (res.ok && data.success) {
-                alert(`✅ Status alterado para "${novoStatus}" e notificação enviada no WhatsApp do cliente!`);
+                mostrarToast(`✅ Status alterado para "${novoStatus}" e notificação enviada no WhatsApp do cliente!`, 'sucesso');
             } else {
                 console.warn('Aviso: Gateway WhatsApp indisponível:', data);
-                alert(`ℹ️ Status alterado para "${novoStatus}". Use o botão verde do pedido para notificar via WhatsApp.`);
+                mostrarToast(`ℹ️ Status alterado para "${novoStatus}". Use o botão verde do pedido para notificar via WhatsApp.`, 'sucesso');
             }
         } else {
-            alert(`ℹ️ Status alterado para "${novoStatus}". Clique no botão verde de WhatsApp do pedido para notificar o cliente!`);
+            mostrarToast(`ℹ️ Status alterado para "${novoStatus}". Clique no botão verde de WhatsApp do pedido para notificar o cliente!`, 'sucesso');
         }
     } catch (err) {
         console.error('Erro ao notificar via WhatsApp:', err);
@@ -524,11 +524,11 @@ async function notificarStatusPedidoWhatsApp(pedidoId, novoStatus) {
 
 function abrirNotificacaoWhatsAppDireta(pedidoId, statusAtual) {
     let p = pedidosGlobal.find(item => String(item.id) === String(pedidoId));
-    if (!p) return alert('Pedido não encontrado.');
+    if (!p) return mostrarToast('Pedido não encontrado.', 'aviso');
 
     let telefone = obterTelefonePedido(p);
     if (!telefone) {
-        return alert('Telefone/WhatsApp do cliente não encontrado neste pedido.');
+        return mostrarToast('Telefone/WhatsApp do cliente não encontrado neste pedido.', 'aviso');
     }
 
     let tplKey = 'confirmado';
@@ -825,7 +825,7 @@ async function reabrirPixPedido(pedidoId, totalRaw) {
             try { expiresAt = localStorage.getItem('lunoca_checkout_expires_' + pedidoId) || null; } catch (_) {}
         }
         if (statusServidor && (statusServidor.status_comercial === 'cancelado' || statusServidor.cancelado_por_expiracao)) {
-            alert('O prazo de pagamento deste pedido expirou e a reserva foi liberada. Faça um novo pedido.');
+            mostrarToast('O prazo de pagamento deste pedido expirou e a reserva foi liberada. Faça um novo pedido.', 'aviso');
             return;
         }
 
@@ -848,11 +848,7 @@ async function reabrirPixPedido(pedidoId, totalRaw) {
         }
     } catch (err) {
         console.error('[Lunoca] Erro ao reabrir Pix:', err);
-        if (typeof mostrarToast === 'function') {
-            mostrarToast('Erro ao abrir QR Code Pix: ' + (err.message || 'Tente novamente.'), 'erro');
-        } else {
-            alert('Erro ao abrir QR Code Pix: ' + (err.message || 'Tente novamente.'));
-        }
+        mostrarToast('Erro ao abrir QR Code Pix: ' + (err.message || 'Tente novamente.'), 'erro');
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -869,7 +865,7 @@ async function abrirWhatsAppPedido(id, tipo = 'SINAL_CONFIRMADO') {
     if (typeof window.abrirModalComunicacaoWhatsApp === 'function') {
         await window.abrirModalComunicacaoWhatsApp({ tipo, pedidoId: id });
     } else {
-        alert('Módulo de WhatsApp ainda inicializando. Tente novamente em instantes.');
+        mostrarToast('Módulo de WhatsApp ainda inicializando. Tente novamente em instantes.', 'aviso');
     }
 }
 window.abrirWhatsAppPedido = abrirWhatsAppPedido;

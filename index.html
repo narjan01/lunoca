@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lunoca Doceria - Doces Artesanais & Encomendas</title>
+  <link rel="canonical" href="https://www.lunocadoceria.com.br/">
   <meta name="description" content="Lunoca Doceria - Encomende doces artesanais, bolos, brigadeiros gourmet e brownies feitos com amor. Peça online e pague com PIX ou Cartão.">
 
   <!-- PWA & Mobile Web App -->
@@ -53,7 +54,17 @@
     "name": "Lunoca Doceria",
     "image": "https://lunocadoceria.com.br/img/logo.jpg",
     "description": "Doceria artesanal especializada em bolos, brigadeiros gourmet, centos de doces e brownies com encomenda online.",
-    "url": "https://lunocadoceria.com.br",
+    "url": "https://www.lunocadoceria.com.br/",
+    "telephone": "+55 83 99636-4748",
+    "priceRange": "R$",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "R. Maria Gonçalves Barbosa, 39 — Gramame",
+      "addressLocality": "João Pessoa",
+      "addressRegion": "PB",
+      "postalCode": "58069-623",
+      "addressCountry": "BR"
+    },
     "paymentAccepted": "Cash, Credit Card, Pix",
     "currenciesAccepted": "BRL"
   }
@@ -93,10 +104,10 @@
         <h2 id="auth-title" style="color: var(--text-dark); margin-top: 0;"><i class="fa-solid fa-right-to-bracket"></i> Login</h2>
         <div style="text-align: center; color: #aaa; margin: 15px 0; font-size: 12px; font-weight: 600;">ENTRE COM SEU EMAIL</div>
         <div id="cadastro-fields" style="display: none; width: 100%;">
-           <div class="form-group"><label>Nome Completo</label><input type="text" id="reg-nome" placeholder="Seu nome"></div>
+           <div class="form-group"><label for="reg-nome">Nome Completo</label><input type="text" id="reg-nome" placeholder="Seu nome" autocomplete="name"></div>
         </div>
-        <div class="form-group" style="width: 100%;"><label>Email ou Usuário</label><input type="text" id="auth-email" placeholder="ex: doces@email.com"></div>
-        <div class="form-group" style="width: 100%;"><label>Senha</label><input type="password" id="auth-senha" placeholder="••••••••"></div>
+        <div class="form-group" style="width: 100%;"><label for="auth-email">Email ou Usuário</label><input type="text" id="auth-email" placeholder="ex: doces@email.com" autocomplete="username" inputmode="email"></div>
+        <div class="form-group" style="width: 100%;"><label for="auth-senha">Senha</label><input type="password" id="auth-senha" placeholder="••••••••" autocomplete="current-password"></div>
         <button id="btn-auth-action" style="width: 100%; margin-bottom: 10px;" onclick="processarAutenticacao()">Entrar</button>
         <div style="display: flex; align-items: center; width: 100%; margin: 12px 0; color: #aaa; font-size: 11px;">
           <hr style="flex: 1; border: none; border-top: 1px solid #eee;">
@@ -179,6 +190,27 @@
         <div class="skeleton-card skeleton-box"></div>
         <div class="skeleton-card skeleton-box"></div>
       </div>
+
+      <footer class="store-footer">
+        <div class="store-footer-brand">
+          <img src="img/logo.jpg" alt="Logo Lunoca Doceria" loading="lazy">
+          <div>
+            <strong>Lunoca Doceria</strong>
+            <span>Doces artesanais por encomenda em João Pessoa/PB</span>
+          </div>
+        </div>
+        <address class="store-footer-info">
+          <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <a href="https://www.google.com/maps/search/?api=1&query=R.+Maria+Gon%C3%A7alves+Barbosa+39+Gramame+Jo%C3%A3o+Pessoa+PB+58069-623" target="_blank" rel="noopener">R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB, 58069-623</a></span>
+          <span><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="https://wa.me/5583996364748" target="_blank" rel="noopener">(83) 99636-4748</a></span>
+        </address>
+        <ul class="store-footer-rules">
+          <li><i class="fa-regular fa-calendar" aria-hidden="true"></i> Encomendas com prazo mínimo de 2 dias úteis</li>
+          <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Entrega R$ 10,00</li>
+          <li><i class="fa-solid fa-store" aria-hidden="true"></i> Retirada grátis no endereço acima</li>
+          <li><i class="fa-brands fa-pix" aria-hidden="true"></i> Pagamento via Pix ou cartão</li>
+        </ul>
+        <p class="store-footer-copy">© <span id="store-footer-year"></span> Lunoca Doceria. Todos os direitos reservados.</p>
+      </footer>
     </div>
 
     <div id="conta-section" class="screen">
@@ -190,23 +222,23 @@
       </div>
       <div class="panel-card" style="flex-direction: column; align-items: stretch;">
         <div id="conta-tab-pessoal" class="admin-tab active">
-          <div class="form-group"><label>Nome Completo</label><input type="text" id="perfil-nome"></div>
-          <div class="form-group"><label>Email (Apenas Leitura)</label><input type="text" id="perfil-email" readonly style="background:#eee; color:#888;"></div>
+          <div class="form-group"><label for="perfil-nome">Nome Completo</label><input type="text" id="perfil-nome" autocomplete="name"></div>
+          <div class="form-group"><label for="perfil-email">Email (Apenas Leitura)</label><input type="email" id="perfil-email" autocomplete="email" readonly style="background:#eee; color:#888;"></div>
           <div class="row-2">
-            <div class="form-group"><label>CPF</label><input type="text" id="perfil-cpf" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)"></div>
-            <div class="form-group"><label>Telefone / WhatsApp</label><input type="text" id="perfil-telefone" placeholder="(11) 90000-0000"></div>
+            <div class="form-group"><label for="perfil-cpf">CPF</label><input type="text" id="perfil-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" autocomplete="off" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)"></div>
+            <div class="form-group"><label for="perfil-telefone">Telefone / WhatsApp</label><input type="tel" id="perfil-telefone" placeholder="(11) 90000-0000" autocomplete="tel" inputmode="tel"></div>
           </div>
           <button onclick="salvarPerfilUsuario()" id="btn-salvar-perfil" style="width: 100%; margin-top: 10px;"><i class="fa-solid fa-save"></i> Atualizar Dados</button>
         </div>
         <div id="conta-tab-endereco" class="admin-tab">
           <div class="form-group">
-            <label>CEP <span style="font-weight:normal; color:#888; font-size:11px;">(Busca automática)</span></label>
-            <input type="text" id="perfil-cep" placeholder="00000-000" onblur="buscarCepViaAPI()">
+            <label for="perfil-cep">CEP <span style="font-weight:normal; color:#888; font-size:11px;">(Busca automática)</span></label>
+            <input type="text" id="perfil-cep" placeholder="00000-000" autocomplete="postal-code" inputmode="numeric" onblur="buscarCepViaAPI()">
           </div>
-          <div class="form-group"><label>Rua / Logradouro</label><input type="text" id="perfil-endereco" placeholder="Nome da rua e bairro..."></div>
+          <div class="form-group"><label for="perfil-endereco">Rua / Logradouro</label><input type="text" id="perfil-endereco" placeholder="Nome da rua e bairro..." autocomplete="street-address"></div>
           <div class="row-2">
-            <div class="form-group"><label>Número</label><input type="text" id="perfil-numero"></div>
-            <div class="form-group"><label>Complemento</label><input type="text" id="perfil-complemento" placeholder="Apto, Casa 2"></div>
+            <div class="form-group"><label for="perfil-numero">Número</label><input type="text" id="perfil-numero" inputmode="numeric"></div>
+            <div class="form-group"><label for="perfil-complemento">Complemento</label><input type="text" id="perfil-complemento" placeholder="Apto, Casa 2" autocomplete="address-line2"></div>
           </div>
           <button onclick="salvarPerfilUsuario()" id="btn-salvar-perfil-end" style="width: 100%; margin-top: 10px;"><i class="fa-solid fa-save"></i> Atualizar Endereço</button>
         </div>
@@ -248,19 +280,19 @@
         </h3>
 
         <div class="form-group">
-          <label><i class="fa-solid fa-user"></i> Nome Completo <span style="color:red;">*</span></label>
-          <input type="text" id="checkout-nome" placeholder="Seu nome completo" required>
+          <label for="checkout-nome"><i class="fa-solid fa-user"></i> Nome Completo <span style="color:red;">*</span></label>
+          <input type="text" id="checkout-nome" placeholder="Seu nome completo" autocomplete="name" required>
         </div>
 
         <div class="row-2">
           <div class="form-group">
-            <label><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp / Celular <span style="color:red;">*</span></label>
-            <input type="tel" id="checkout-whatsapp" placeholder="(00) 00000-0000" maxlength="15" oninput="if(typeof mascaraTelefone==='function')mascaraTelefone(this)" required>
+            <label for="checkout-whatsapp"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp / Celular <span style="color:red;">*</span></label>
+            <input type="tel" id="checkout-whatsapp" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15" oninput="if(typeof mascaraTelefone==='function')mascaraTelefone(this)" required>
             <span style="font-size:11px; color:#666;">Você receberá o status do pedido via WhatsApp.</span>
           </div>
           <div class="form-group">
-            <label><i class="fa-solid fa-id-card"></i> CPF do Titular <span style="color:red;">*</span></label>
-            <input type="text" id="checkout-cpf" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)" required>
+            <label for="checkout-cpf"><i class="fa-solid fa-id-card"></i> CPF do Titular <span style="color:red;">*</span></label>
+            <input type="text" id="checkout-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)" required>
             <span style="font-size:11px; color:#666;">O Mercado Pago exige o CPF do pagador para gerar o Pix ou processar o cartão.</span>
           </div>
         </div>
@@ -284,7 +316,7 @@
         </div>
 
         <div class="form-group">
-          <label id="label-data-pedido"><i class="fa-regular fa-calendar"></i> Data de Entrega (Mínimo 2 dias úteis)</label>
+          <label id="label-data-pedido" for="data-pedido"><i class="fa-regular fa-calendar"></i> Data de Entrega (Mínimo 2 dias úteis)</label>
           <input type="date" id="data-pedido" required>
           <span id="data-pedido-ajuda" style="font-size:11px; color:#666;">Encomendas com pelo menos 2 dias úteis de antecedência.</span>
         </div>
@@ -292,24 +324,24 @@
         <!-- Container do Endereco (oculta em caso de retirada) -->
         <div id="campo-endereco-container">
           <div class="form-group">
-            <label><i class="fa-solid fa-map-pin"></i> CEP <span style="font-weight:normal; color:#888; font-size:11px;">(Preenchimento automático)</span></label>
+            <label for="checkout-cep"><i class="fa-solid fa-map-pin"></i> CEP <span style="font-weight:normal; color:#888; font-size:11px;">(Preenchimento automático)</span></label>
             <div style="display:flex; gap:8px;">
-              <input type="text" id="checkout-cep" placeholder="00000-000" maxlength="9" onblur="if(typeof buscarCepCheckout==='function')buscarCepCheckout()">
+              <input type="text" id="checkout-cep" placeholder="00000-000" maxlength="9" autocomplete="postal-code" inputmode="numeric" onblur="if(typeof buscarCepCheckout==='function')buscarCepCheckout()">
               <button type="button" class="btn-outline" onclick="if(typeof buscarCepCheckout==='function')buscarCepCheckout()" style="padding:0 12px; font-size:12px; white-space:nowrap;"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
             </div>
           </div>
           <div class="form-group">
-            <label><i class="fa-solid fa-location-dot"></i> Rua / Logradouro / Bairro</label>
-            <input type="text" id="checkout-rua" placeholder="Ex: Rua das Flores, 123 - Centro">
+            <label for="checkout-rua"><i class="fa-solid fa-location-dot"></i> Rua / Logradouro / Bairro</label>
+            <input type="text" id="checkout-rua" placeholder="Ex: Rua das Flores, 123 - Centro" autocomplete="street-address">
           </div>
           <div class="row-2">
             <div class="form-group">
-              <label>Número</label>
-              <input type="text" id="checkout-numero" placeholder="123">
+              <label for="checkout-numero">Número</label>
+              <input type="text" id="checkout-numero" placeholder="123" inputmode="numeric">
             </div>
             <div class="form-group">
-              <label>Complemento</label>
-              <input type="text" id="checkout-complemento" placeholder="Apto 42, Bloco B">
+              <label for="checkout-complemento">Complemento</label>
+              <input type="text" id="checkout-complemento" placeholder="Apto 42, Bloco B" autocomplete="address-line2">
             </div>
           </div>
           <input type="hidden" id="endereco-checkout">
@@ -325,7 +357,7 @@
         </h3>
 
         <div class="form-group">
-          <label><i class="fa-solid fa-money-bill-wave"></i> Forma de Pagamento (Mercado Pago Oficial)</label>
+          <label for="pagamento"><i class="fa-solid fa-money-bill-wave"></i> Forma de Pagamento (Mercado Pago Oficial)</label>
           <select id="pagamento">
             <option value="pix">Pix (QR Code na tela)</option>
             <option value="cartao">Cartão de crédito (até 12x)</option>
@@ -1520,18 +1552,17 @@
   </div>
 
   <!-- Scripts Essenciais da Loja -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js?v=2.9.5"></script>
-  <script src="js/app.js?v=2.9.5"></script>
-  <script src="js/auth.js?v=2.9.5"></script>
-  <script src="js/carrinho.js?v=2.9.5"></script>
-  <script src="js/produtos.js?v=2.9.5"></script>
-  <script src="js/pedidos.js?v=2.9.6"></script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago.js?v=2.9.6"></script>
-  <script src="js/mercadopago-plugin.js?v=2.9.6"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/supabase.js?v=2.9.5"></script>
+  <script defer src="js/app.js?v=2.9.5"></script>
+  <script defer src="js/auth.js?v=2.9.5"></script>
+  <script defer src="js/carrinho.js?v=2.9.5"></script>
+  <script defer src="js/produtos.js?v=2.9.5"></script>
+  <script defer src="js/pedidos.js?v=2.9.6"></script>
+  <script defer src="js/mercadopago.js?v=2.9.6"></script>
+  <!-- SDK + plugin do Mercado Pago: carregados sob demanda no checkout (js/mercadopago.js) -->
   <!-- Lazy Loader Administrativo (desacoplado da loja para máxima velocidade e segurança) -->
-  <script src="js/admin-loader.js?v=3.0.0"></script>
+  <script defer src="js/admin-loader.js?v=3.0.0"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>

@@ -189,7 +189,7 @@ function buscarCepCheckout() {
           if (numEl) numEl.focus();
         } else {
           if (ruaEl) ruaEl.placeholder = "Ex: Rua das Flores, 123";
-          alert("CEP não encontrado. Preencha seu endereço manualmente.");
+          mostrarToast("CEP não encontrado. Preencha seu endereço manualmente.", 'aviso');
         }
       })
       .catch(() => {
@@ -305,6 +305,8 @@ window.onclick = function(event) {
 };
 
 window.onload = async function() {
+  const anoRodape = document.getElementById('store-footer-year');
+  if (anoRodape) anoRodape.textContent = new Date().getFullYear();
   if (typeof carregarProdutosServidor === 'function') carregarProdutosServidor();
   configurarRegraData();
   if (typeof atualizarInterfaceUsuario === 'function') atualizarInterfaceUsuario();
