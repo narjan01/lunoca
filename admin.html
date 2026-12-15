@@ -11,6 +11,7 @@
   <link rel="icon" type="image/jpeg" href="img/logo.jpg">
   <style>
     body { background-color: var(--bg-color, #fdfbf7); }
+    html, body { overflow-x: clip; }
     .admin-standalone-header {
       background: #ffffff;
       border-bottom: 1px solid #e2e8f0;
@@ -18,10 +19,75 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      box-sizing: border-box;
+    }
+    .admin-header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .admin-header-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+    .admin-header-brand-text { min-width: 0; }
+    .admin-header-brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #admin-user-badge {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Ações só aparecem depois da autenticação (body.admin-authenticated) */
+    .admin-header-actions {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    body.admin-authenticated .admin-header-actions { display: flex; }
+    .admin-header-actions > * {
+      padding: 6px 14px;
+      font-size: 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+    .admin-header-actions .btn-nova-encomenda {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-header-actions .btn-ver-loja { text-decoration: none; }
+    .admin-header-actions .btn-sair {
+      padding: 6px 12px;
+      color: #dc2626;
+      border-color: #fca5a5;
     }
     .admin-guard-loading {
       display: flex;
@@ -31,27 +97,58 @@
       min-height: 60vh;
       color: #64748b;
     }
+    @media (max-width: 640px) {
+      /* Cabeçalho em duas linhas e não-fixo: título/usuário sem sobreposição
+         e a barra de menus gruda no topo ao rolar, sem ficar escondida. */
+      .admin-standalone-header {
+        position: static;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px 10px;
+      }
+      .admin-header-brand { flex: 1 1 auto; gap: 10px; }
+      .admin-header-brand img { width: 34px; height: 34px; }
+      .admin-header-brand-text h1 { font-size: 15px; }
+      body.admin-authenticated .admin-header-actions {
+        flex: 1 1 100%;
+        gap: 8px;
+      }
+      .admin-header-actions > * {
+        flex: 1 1 0;
+        min-height: 42px;
+        padding: 8px 6px;
+      }
+      .admin-header-actions .btn-nova-encomenda { flex-grow: 1.4; }
+      .admin-nav {
+        position: sticky;
+        top: 0;
+        z-index: 90;
+        background: var(--bg-color, #fdfbf7);
+        padding: 8px 0;
+        margin-bottom: 16px;
+      }
+    }
   </style>
 </head>
 <body>
 
   <!-- Barra Superior do Painel Administrativo -->
   <header class="admin-standalone-header">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <img src="img/logo.jpg" alt="Lunoca" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
-      <div>
-        <h1 style="margin:0; font-size:16px; font-weight:800; color:var(--text-dark);">Lunoca Gestão</h1>
-        <span id="admin-user-badge" style="font-size:11px; color:#64748b;">Verificando credenciais...</span>
+    <div class="admin-header-brand">
+      <img src="img/logo.jpg" alt="Lunoca">
+      <div class="admin-header-brand-text">
+        <h1>Lunoca Gestão</h1>
+        <span id="admin-user-badge">Verificando credenciais...</span>
       </div>
     </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <button onclick="abrirModalNovaEncomenda()" class="btn-primary" style="padding:6px 14px; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; background:var(--primary); color:#fff; border:none; font-weight:600; cursor:pointer;" title="Lançar nova encomenda rápida">
+    <div class="admin-header-actions">
+      <button onclick="abrirModalNovaEncomenda()" class="btn-primary btn-nova-encomenda" title="Lançar nova encomenda rápida">
         <i class="fa-solid fa-plus"></i> Nova Encomenda
       </button>
-      <a href="/" class="btn-outline" style="padding:6px 14px; font-size:12px; border-radius:10px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+      <a href="/" class="btn-outline btn-ver-loja">
         <i class="fa-solid fa-store"></i> Ver Loja
       </a>
-      <button onclick="fazerLogoutAdminStandalone()" class="btn-outline" style="padding:6px 12px; font-size:12px; border-radius:10px; color:#dc2626; border-color:#fca5a5;" title="Encerrar sessão">
+      <button onclick="fazerLogoutAdminStandalone()" class="btn-outline btn-sair" title="Encerrar sessão">
         <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
       </button>
     </div>
@@ -175,7 +272,7 @@
           <div style="background:#ffffff; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
             <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
               <div style="flex:1; min-width:260px; position:relative;">
-                <input type="text" id="busca-central-encomendas" oninput="buscarCentralEncomendasInput(event)" placeholder="Buscar por cliente, telefone, nº da encomenda ou item..." style="width:100%; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
+                <input type="text" id="busca-central-encomendas" oninput="buscarCentralEncomendasInput(event)" placeholder="Buscar cliente, telefone ou nº..." style="width:100%; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
                 <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
               </div>
               <button onclick="carregarCentralEncomendas()" class="btn-outline" style="padding:8px 16px; font-size:13px; border-radius:10px;">
@@ -1550,7 +1647,13 @@
   <script type="module" src="js/whatsapp-helper.js?v=3.2.0"></script>
 
   <script>
+    // Ações do cabeçalho (Nova Encomenda/Ver Loja/Sair) só após autenticar
+    function definirAutenticadoAdmin(autenticado) {
+      document.body.classList.toggle('admin-authenticated', !!autenticado);
+    }
+
     function exibirFormularioLoginAdmin() {
+      definirAutenticadoAdmin(false);
       const guard = document.getElementById('admin-guard-container');
       const main = document.getElementById('admin-main-content');
       const badge = document.getElementById('admin-user-badge');
@@ -1591,6 +1694,7 @@
     }
 
     function exibirAcessoRestrito(email) {
+      definirAutenticadoAdmin(false);
       const guard = document.getElementById('admin-guard-container');
       const main = document.getElementById('admin-main-content');
       const badge = document.getElementById('admin-user-badge');
@@ -1621,6 +1725,7 @@
     }
 
     function exibirErroCarregamento(msg) {
+      definirAutenticadoAdmin(false);
       const guard = document.getElementById('admin-guard-container');
       const main = document.getElementById('admin-main-content');
       if (main) main.style.display = 'none';
@@ -1715,6 +1820,7 @@
           return;
         }
 
+        definirAutenticadoAdmin(true);
         if (badge) {
           badge.innerText = `${usuarioAtual.nome} (${usuarioAtual.nivel === 'admin' ? 'Administrador' : 'Operador'})`;
         }
