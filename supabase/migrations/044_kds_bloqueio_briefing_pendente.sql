@@ -246,6 +246,7 @@ BEGIN
     'success', true,
     'kds_item_id', p_kds_item_id,
     'estagio_novo', upper(p_proximo_estagio),
+    'novo_estagio', upper(p_proximo_estagio),
     'pedido_id', v_pedido.id,
     'todos_prontos', v_todos_prontos
   );

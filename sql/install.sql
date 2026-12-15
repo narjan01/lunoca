@@ -3,7 +3,7 @@
 -- ==========================================================================
 -- ⚠️  NÃO EDITE ESTE ARQUIVO À MÃO. Ele é gerado por: node scripts/build-sql.mjs
 -- Fonte canônica: sql/baseline/000_baseline_ate_migration_010.sql + supabase/migrations/ (> 010)
--- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql
+-- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql, 045_remover_overload_confirmar_pagamento.sql, 046_corrigir_confirmar_pagamento_jsonb.sql, 047_pedido_status_historico_motivo.sql, 048_kds_avancar_item_novo_estagio.sql, 049_whatsapp_chave_idempotencia_canonica.sql
 -- Execução única e idempotente no SQL Editor do Supabase.
 -- ==========================================================================
 
@@ -15704,7 +15704,16 @@ ALTER TABLE public.comunicacoes_cliente
       'VOLTE_A_COMPRAR',
       'CAMPANHA_PASCOA',
       'CAMPANHA_PROMOCIONAL',
-      'LEMBRETE_PONTOS_EXPIRANDO'
+      'LEMBRETE_PONTOS_EXPIRANDO',
+      -- Tipos da migration 039 incluídos para a reinstalação idempotente do
+      -- install.sql não violar linhas já existentes com esses tipos.
+      'PEDIDO_CONFIRMADO',
+      'PAGAMENTO_CONFIRMADO',
+      'PRODUCAO_INICIADA',
+      'PEDIDO_ENTREGUE',
+      'PEDIDO_RETIRADO',
+      'ORCAMENTO_APROVADO',
+      'LEMBRETE_RETIRADA'
     )
   );
 
@@ -33234,6 +33243,10 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 -- ------------------------------------------------------------------------------
 -- 6. RPC: WHATSAPP_ENFILEIRAR_TRANSACIONAL (INTERNA, FAIL-SAFE, ZERO BLOQUEIO)
 -- ------------------------------------------------------------------------------
+-- DROP prévio: a 040 renomeia p_metadata -> p_payload_extra; sem ele a
+-- reinstalação idempotente do install.sql falha ao recriar com o nome antigo.
+DROP FUNCTION IF EXISTS public.whatsapp_enfileirar_transacional(text, bigint, bigint, timestamptz, jsonb);
+
 CREATE OR REPLACE FUNCTION public.whatsapp_enfileirar_transacional(
   p_tipo TEXT,
   p_pedido_id BIGINT DEFAULT NULL,
@@ -34038,9 +34051,12 @@ BEGIN
   END IF;
 
   -- 2. Deduplicação transacional estrita (idempotência por evento)
-  v_chave_idemp := COALESCE(p_tipo, '') || ':' || 
-                   COALESCE(p_pedido_id::TEXT, '0') || ':' || 
-                   COALESCE(p_orcamento_id::TEXT, '0');
+  -- Formato canônico da 039: TIPO:pedido:ID ou TIPO:orcamento:ID
+  IF p_pedido_id IS NOT NULL THEN
+    v_chave_idemp := p_tipo || ':pedido:' || p_pedido_id;
+  ELSE
+    v_chave_idemp := p_tipo || ':orcamento:' || p_orcamento_id;
+  END IF;
 
   SELECT id, status INTO v_existente 
   FROM public.comunicacao_whatsapp_outbox 
@@ -34734,10 +34750,10 @@ BEGIN
 
   -- 7.7. Baixa física e liberação da reserva no estoque (SELECT FOR UPDATE)
   IF v_pedido.itens_json IS NOT NULL AND jsonb_typeof(v_pedido.itens_json) = 'array' THEN
-    FOR v_item IN SELECT * FROM jsonb_array_elements(v_pedido.itens_json)
+    FOR v_item IN SELECT value AS elem FROM jsonb_array_elements(v_pedido.itens_json)
     LOOP
-      v_prod_id := (v_item->>'id')::BIGINT;
-      v_qtd := GREATEST(1, COALESCE((v_item->>'quantidade')::INTEGER, 1));
+      v_prod_id := (v_item.elem->>'id')::BIGINT;
+      v_qtd := GREATEST(1, COALESCE((v_item.elem->>'quantidade')::INTEGER, 1));
 
       IF v_prod_id IS NOT NULL THEN
         SELECT id, nome, estoque_fisico, estoque_reservado, controlar_estoque
@@ -36890,6 +36906,7 @@ BEGIN
     'success', true,
     'kds_item_id', p_kds_item_id,
     'estagio_novo', upper(p_proximo_estagio),
+    'novo_estagio', upper(p_proximo_estagio),
     'pedido_id', v_pedido.id,
     'todos_prontos', v_todos_prontos
   );
@@ -36985,3 +37002,843 @@ $$ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, auth;
 
 REVOKE ALL ON FUNCTION public.aprovar_briefing_item(BIGINT, BOOLEAN, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.aprovar_briefing_item(BIGINT, BOOLEAN, TEXT) TO authenticated, service_role;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 045_remover_overload_confirmar_pagamento.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 045 - REMOVE OVERLOAD AMBÍGUO DE confirmar_pagamento_pedido
+-- ==============================================================================
+-- A migration 041 recriou a função com os parâmetros em outra ordem
+-- (p_status antes de p_mercado_pago_payment_id), o que no PostgreSQL gera um
+-- SEGUNDO overload em vez de substituir o anterior. Com os dois presentes,
+-- chamadas com argumentos nomeados (PostgREST/webhook e testes) ficam
+-- ambíguas: "function confirmar_pagamento_pedido(...) is not unique".
+-- Mantém apenas a assinatura da 041 e remove a antiga (baseline até 010).
+-- ==============================================================================
+
+DROP FUNCTION IF EXISTS public.confirmar_pagamento_pedido(
+  BIGINT,   -- p_pedido_id
+  TEXT,     -- p_mercado_pago_payment_id (ordem antiga)
+  TEXT,     -- p_status
+  TEXT,     -- p_forma_pagamento
+  NUMERIC,  -- p_valor
+  TEXT      -- p_origem
+);
+
+-- A função da 041 consulta public.gateway_webhook_eventos para idempotência,
+-- mas nenhuma migration criava essa tabela (em banco limpo a confirmação de
+-- pagamento falhava com "relation does not exist").
+CREATE TABLE IF NOT EXISTS public.gateway_webhook_eventos (
+  id BIGSERIAL PRIMARY KEY,
+  provider TEXT NOT NULL,
+  provider_payment_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'RECEBIDO',
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (provider, provider_payment_id)
+);
+
+ALTER TABLE public.gateway_webhook_eventos ENABLE ROW LEVEL SECURITY;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 046_corrigir_confirmar_pagamento_jsonb.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 046 - CORRIGE confirmar_pagamento_pedido (041) EM PRODUÇÃO
+-- ==============================================================================
+-- A versão da 041 quebrava em runtime na baixa de estoque:
+--   FOR v_item IN SELECT * FROM jsonb_array_elements(...)  -- v_item é RECORD
+--   v_item->>'id'  =>  ERROR: operator does not exist: record ->> unknown
+-- Recria a função idêntica à 041, só corrigindo o acesso ao elemento JSONB
+-- (v_item.elem). A 041 também foi corrigida na fonte para instalações limpas.
+-- ==============================================================================
+
+CREATE OR REPLACE FUNCTION public.confirmar_pagamento_pedido(
+  p_pedido_id bigint,
+  p_status text DEFAULT 'approved'::text,
+  p_mercado_pago_payment_id text DEFAULT NULL::text,
+  p_valor numeric DEFAULT NULL::numeric,
+  p_forma_pagamento text DEFAULT 'pix'::text,
+  p_origem text DEFAULT 'webhook_mercadopago'::text
+)
+RETURNS json
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth'
+AS $function$
+DECLARE
+  v_pedido RECORD;
+  v_item RECORD;
+  v_prod RECORD;
+  v_prod_id BIGINT;
+  v_qtd INTEGER;
+  v_lancamento_id BIGINT;
+BEGIN
+  -- 7.1. Validação de idempotência por webhook_eventos
+  IF p_mercado_pago_payment_id IS NOT NULL AND p_mercado_pago_payment_id <> '' AND p_mercado_pago_payment_id <> 'admin_manual' THEN
+    IF EXISTS (
+      SELECT 1 FROM public.gateway_webhook_eventos
+      WHERE provider = 'mercadopago' 
+        AND provider_payment_id = p_mercado_pago_payment_id 
+        AND status = 'PROCESSADO'
+    ) AND EXISTS (
+      SELECT 1 FROM public.pedidos 
+      WHERE id = p_pedido_id AND status_financeiro = 'pago'
+    ) THEN
+      RETURN json_build_object(
+        'success', true,
+        'message', 'Pagamento já processado anteriormente por webhook (idempotência garantida).',
+        'pedido_id', p_pedido_id,
+        'payment_id', p_mercado_pago_payment_id
+      );
+    END IF;
+  END IF;
+
+  -- 7.2. Busca o pedido com bloqueio pessimista por linha (SELECT FOR UPDATE)
+  SELECT * INTO v_pedido
+  FROM public.pedidos
+  WHERE id = p_pedido_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN json_build_object('success', false, 'error', 'Pedido não encontrado no banco de dados.');
+  END IF;
+
+  -- Validação de integridade financeira do valor pago vs total do pedido
+  IF p_valor IS NOT NULL AND ABS(p_valor - v_pedido.total) > 0.01 THEN
+    RETURN json_build_object('success', false, 'error', 'Valor do pagamento (R$ ' || p_valor || ') diverge do total do pedido (R$ ' || v_pedido.total || ').');
+  END IF;
+
+  -- 7.3. Se já confirmado anteriormente, impede duplo processamento
+  IF v_pedido.status_financeiro = 'pago' OR v_pedido.status_comercial = 'confirmado' THEN
+    IF p_mercado_pago_payment_id IS NOT NULL AND p_mercado_pago_payment_id <> '' AND p_mercado_pago_payment_id <> 'admin_manual' THEN
+      INSERT INTO public.pagamentos_processados (provider_id, pedido_id, forma, valor)
+      VALUES (p_mercado_pago_payment_id, p_pedido_id, COALESCE(p_forma_pagamento, v_pedido.pagamento), COALESCE(p_valor, v_pedido.total))
+      ON CONFLICT (provider_id) DO NOTHING;
+    END IF;
+
+    -- Tenta inicializar KDS caso ainda não estivesse inicializado
+    BEGIN
+      PERFORM public.kds_inicializar_pedido(p_pedido_id);
+    EXCEPTION WHEN OTHERS THEN
+      NULL;
+    END;
+
+    RETURN json_build_object(
+      'success', true,
+      'message', 'Pedido já estava confirmado anteriormente',
+      'pedido_id', p_pedido_id,
+      'status', v_pedido.status
+    );
+  END IF;
+
+  -- Idempotência por Provider ID em pedido_pagamentos
+  IF p_mercado_pago_payment_id IS NOT NULL AND p_mercado_pago_payment_id <> '' AND p_mercado_pago_payment_id <> 'admin_manual' THEN
+    IF EXISTS (
+      SELECT 1 FROM public.pedido_pagamentos
+      WHERE provider = 'mercadopago' AND provider_payment_id = p_mercado_pago_payment_id
+    ) THEN
+      RETURN json_build_object(
+        'success', true,
+        'message', 'Pagamento já processado anteriormente em pedido_pagamentos (idempotência confirmada).',
+        'pedido_id', p_pedido_id,
+        'payment_id', p_mercado_pago_payment_id
+      );
+    END IF;
+  END IF;
+
+  -- 7.4. Registrar na tabela canônica pedido_pagamentos (dispara recálculo financeiro atômico)
+  INSERT INTO public.pedido_pagamentos (
+    pedido_id,
+    valor,
+    metodo,
+    provider,
+    provider_payment_id,
+    status,
+    pago_em,
+    observacoes
+  ) VALUES (
+    p_pedido_id,
+    COALESCE(p_valor, v_pedido.total),
+    CASE 
+      WHEN COALESCE(p_forma_pagamento, v_pedido.pagamento) ILIKE '%cartao%' THEN 'cartao'
+      WHEN COALESCE(p_forma_pagamento, v_pedido.pagamento) ILIKE '%dinheiro%' THEN 'dinheiro'
+      ELSE 'pix'
+    END,
+    CASE WHEN p_mercado_pago_payment_id = 'admin_manual' THEN 'manual' ELSE 'mercadopago' END,
+    CASE WHEN p_mercado_pago_payment_id = 'admin_manual' THEN NULL ELSE p_mercado_pago_payment_id END,
+    'aprovado',
+    NOW(),
+    'Confirmação de pagamento via ' || COALESCE(p_origem, 'gateway')
+  )
+  ON CONFLICT (provider, provider_payment_id) WHERE provider_payment_id IS NOT NULL DO NOTHING;
+
+  -- 7.5. Atualiza dados comerciais e de gateway no pedido
+  UPDATE public.pedidos
+  SET 
+    status_comercial = 'confirmado',
+    status_operacional = CASE WHEN status_operacional = 'aguardando_producao' OR status_operacional IS NULL THEN 'aguardando_producao' ELSE status_operacional END,
+    mercado_pago_status = COALESCE(p_status, 'approved'),
+    mercado_pago_id = COALESCE(p_mercado_pago_payment_id, mercado_pago_id),
+    updated_at = NOW()
+  WHERE id = p_pedido_id;
+
+  -- 7.6. Inicialização do KDS para a cozinha
+  BEGIN
+    PERFORM public.kds_inicializar_pedido(p_pedido_id);
+  EXCEPTION WHEN OTHERS THEN
+    NULL;
+  END;
+
+  -- 7.7. Baixa física e liberação da reserva no estoque (SELECT FOR UPDATE)
+  IF v_pedido.itens_json IS NOT NULL AND jsonb_typeof(v_pedido.itens_json) = 'array' THEN
+    FOR v_item IN SELECT value AS elem FROM jsonb_array_elements(v_pedido.itens_json)
+    LOOP
+      v_prod_id := (v_item.elem->>'id')::BIGINT;
+      v_qtd := GREATEST(1, COALESCE((v_item.elem->>'quantidade')::INTEGER, 1));
+
+      IF v_prod_id IS NOT NULL THEN
+        SELECT id, nome, estoque_fisico, estoque_reservado, controlar_estoque
+        INTO v_prod
+        FROM public.produtos
+        WHERE id = v_prod_id
+        FOR UPDATE;
+
+        IF FOUND AND (v_prod.controlar_estoque IS NOT FALSE) THEN
+          -- Converte a reserva em baixa física real
+          UPDATE public.produtos
+          SET 
+            estoque_reservado = GREATEST(0, estoque_reservado - v_qtd),
+            estoque_fisico = GREATEST(0, estoque_fisico - v_qtd),
+            updated_at = NOW()
+          WHERE id = v_prod_id;
+
+          INSERT INTO public.estoque_movimentacoes (
+            produto_id,
+            produto_nome,
+            tipo,
+            quantidade,
+            saldo_resultante,
+            motivo,
+            pedido_id,
+            usuario_nome
+          ) VALUES (
+            v_prod.id,
+            v_prod.nome,
+            'venda',
+            v_qtd,
+            GREATEST(0, v_prod.estoque_fisico - v_qtd),
+            'Venda confirmada no Pedido #' || p_pedido_id,
+            p_pedido_id,
+            COALESCE(p_origem, 'Sistema / Mercado Pago')
+          );
+        END IF;
+      END IF;
+    END LOOP;
+  END IF;
+
+  -- 7.8. Baixa atômica de insumos da receita (Ficha Técnica)
+  PERFORM public.dar_baixa_ingredientes_pedido(p_pedido_id);
+
+  -- 7.9. Registra receita no financeiro com proteção de idempotência estrutural
+  INSERT INTO public.financeiro_lancamentos (
+    tipo,
+    categoria,
+    descricao,
+    valor,
+    data_lancamento,
+    forma_pagamento,
+    pedido_id,
+    origem_tipo,
+    origem_id,
+    evento,
+    observacoes
+  ) VALUES (
+    'receita',
+    'Vendas',
+    'Venda do Pedido #' || p_pedido_id || ' (' || v_pedido.nome_cliente || ')',
+    COALESCE(p_valor, v_pedido.total),
+    CURRENT_DATE,
+    COALESCE(p_forma_pagamento, v_pedido.pagamento, 'pix'),
+    p_pedido_id,
+    'pedido_pagamento',
+    p_pedido_id,
+    'recebimento',
+    'Confirmação via ' || COALESCE(p_origem, 'Mercado Pago') ||
+      CASE 
+        WHEN p_mercado_pago_payment_id IS NOT NULL AND p_mercado_pago_payment_id <> '' 
+        THEN ' [ID: ' || p_mercado_pago_payment_id || ']' 
+        ELSE '' 
+      END
+  )
+  ON CONFLICT (origem_tipo, origem_id, evento) WHERE origem_id IS NOT NULL AND evento IS NOT NULL DO NOTHING;
+
+  -- 7.10. Grava registro na tabela de pagamentos processados (idempotência)
+  IF p_mercado_pago_payment_id IS NOT NULL AND p_mercado_pago_payment_id <> '' AND p_mercado_pago_payment_id <> 'admin_manual' THEN
+    INSERT INTO public.pagamentos_processados (
+      provider_id,
+      pedido_id,
+      forma,
+      valor
+    ) VALUES (
+      p_mercado_pago_payment_id,
+      p_pedido_id,
+      COALESCE(p_forma_pagamento, v_pedido.pagamento),
+      COALESCE(p_valor, v_pedido.total)
+    )
+    ON CONFLICT (provider_id) DO NOTHING;
+  END IF;
+
+  -- 7.11. Registro no Histórico de Status
+  INSERT INTO public.pedido_status_historico (
+    pedido_id,
+    dimensao,
+    status_anterior,
+    status_novo,
+    origem,
+    metadata
+  ) VALUES (
+    p_pedido_id,
+    'financeiro',
+    v_pedido.status_financeiro,
+    'pago',
+    CASE WHEN p_origem ILIKE '%admin%' THEN 'admin' WHEN p_origem ILIKE '%webhook%' THEN 'webhook_mercadopago' ELSE 'sistema' END,
+    jsonb_build_object('provider_payment_id', p_mercado_pago_payment_id, 'valor', COALESCE(p_valor, v_pedido.total), 'origem', p_origem)
+  );
+
+  INSERT INTO public.pedido_status_historico (
+    pedido_id,
+    dimensao,
+    status_anterior,
+    status_novo,
+    origem,
+    metadata
+  ) VALUES (
+    p_pedido_id,
+    'comercial',
+    v_pedido.status_comercial,
+    'confirmado',
+    CASE WHEN p_origem ILIKE '%admin%' THEN 'admin' WHEN p_origem ILIKE '%webhook%' THEN 'webhook_mercadopago' ELSE 'sistema' END,
+    jsonb_build_object('motivo', 'pagamento_confirmado')
+  );
+
+  RETURN json_build_object(
+    'success', true,
+    'pedido_id', p_pedido_id,
+    'status', 'Confirmado',
+    'status_comercial', 'confirmado',
+    'status_financeiro', 'pago',
+    'status_operacional', 'aguardando_producao'
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.confirmar_pagamento_pedido(bigint, text, text, numeric, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.confirmar_pagamento_pedido(bigint, text, text, numeric, text, text) TO authenticated, service_role;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 047_pedido_status_historico_motivo.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 047 - COLUNAS motivo/alterado_por EM pedido_status_historico
+-- ==============================================================================
+-- kds_avancar_item (044) insere em pedido_status_historico usando as colunas
+-- motivo/alterado_por, que nunca foram criadas (schema da 009 tem
+-- usuario_id/origem/metadata). Ao concluir todos os itens no KDS a função
+-- falhava: column "motivo" of relation "pedido_status_historico" does not exist.
+-- Adiciona as colunas e um DEFAULT para origem (NOT NULL, omitida no INSERT).
+-- ==============================================================================
+
+ALTER TABLE public.pedido_status_historico
+  ADD COLUMN IF NOT EXISTS motivo TEXT,
+  ADD COLUMN IF NOT EXISTS alterado_por UUID;
+
+ALTER TABLE public.pedido_status_historico
+  ALTER COLUMN origem SET DEFAULT 'sistema';
+
+
+-- ==========================================================================
+-- >>> MIGRATION 048_kds_avancar_item_novo_estagio.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 048 - RESTAURA CHAVE novo_estagio EM kds_avancar_item
+-- ==============================================================================
+-- A 044 renomeou a chave de retorno novo_estagio (contrato da 038) para
+-- estagio_novo, quebrando consumidores/testes. Recria a função da 044
+-- retornando as duas chaves. A 044 também foi corrigida na fonte.
+-- ==============================================================================
+
+CREATE OR REPLACE FUNCTION public.kds_avancar_item(
+  p_kds_item_id UUID,
+  p_proximo_estagio VARCHAR
+)
+RETURNS JSONB AS $$
+DECLARE
+  v_caller_id UUID;
+  v_item RECORD;
+  v_pedido RECORD;
+  v_kds RECORD;
+  v_proxima_etapa_snap RECORD;
+  v_nova_proxima RECORD;
+  v_tempo_segundos INT := 0;
+  v_todos_prontos BOOLEAN := FALSE;
+  v_primeiro_avanco BOOLEAN := FALSE;
+  v_estagio_agregado_novo VARCHAR(30);
+  v_min_ordem INT;
+  v_briefing_status VARCHAR(30);
+BEGIN
+  v_caller_id := auth.uid();
+  IF NOT public.is_admin_or_operator() THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Permissão negada. Apenas a equipe de cozinha pode operar o KDS.', 'code', 'PERMISSION_DENIED');
+  END IF;
+
+  IF p_proximo_estagio IS NULL OR btrim(p_proximo_estagio) = '' THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Próximo estágio é obrigatório.', 'code', 'STAGE_REQUIRED');
+  END IF;
+
+  -- 1. Trava atômica no item e no cabeçalho KDS
+  SELECT * INTO v_item
+  FROM public.pedido_item_producao_kds
+  WHERE id = p_kds_item_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Item de produção KDS não encontrado.', 'code', 'ITEM_NOT_FOUND');
+  END IF;
+
+  IF NOT v_item.ativo THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Este item do KDS já foi encerrado ou cancelado.', 'code', 'ITEM_INACTIVE');
+  END IF;
+
+  -- 2. Trava do pedido canônico
+  SELECT id, status_operacional INTO v_pedido
+  FROM public.pedidos
+  WHERE id = v_item.pedido_id
+  FOR UPDATE;
+
+  IF v_pedido.status_operacional NOT IN ('aguardando_producao', 'em_producao') THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'Operação bloqueada: o pedido #' || v_pedido.id || ' encontra-se em status ' || v_pedido.status_operacional,
+      'code', 'ORDER_STATUS_INVALID'
+    );
+  END IF;
+
+  -- 2.1 BLOQUEIO FAIL-CLOSED DE BRIEFING PENDENTE / REJEITADO (PERS13)
+  SELECT COALESCE(pi.briefing_status, 'NAO_REQUERIDO')
+  INTO v_briefing_status
+  FROM public.pedido_itens pi
+  WHERE pi.id = v_item.pedido_item_id;
+
+  IF v_briefing_status = 'PENDENTE_REVISAO' THEN
+    RAISE EXCEPTION 'BRIEFING_PENDENTE_REVISAO: Transição bloqueada. O briefing deste item está pendente de aprovação pela confeitaria.'
+      USING ERRCODE = 'P0001';
+  ELSIF v_briefing_status = 'REJEITADO' THEN
+    RAISE EXCEPTION 'BRIEFING_REJEITADO: Transição bloqueada. O briefing deste item foi rejeitado.'
+      USING ERRCODE = 'P0001';
+  ELSIF v_briefing_status = 'AJUSTE_SOLICITADO' THEN
+    RAISE EXCEPTION 'BRIEFING_AJUSTE_SOLICITADO: Transição bloqueada. Ajustes foram solicitados no briefing do item.'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  SELECT * INTO v_kds
+  FROM public.pedido_producao_kds
+  WHERE id = v_item.kds_id
+  FOR UPDATE;
+
+  -- 3. Validação estrita contra o snapshot congelado do item (pedido_item_kds_etapas)
+  IF upper(p_proximo_estagio) = 'PRONTO' THEN
+    -- Só pode transicionar para PRONTO se já completou a etapa máxima da rota
+    IF v_item.ordem_etapa_atual <> v_item.ordem_etapa_max THEN
+      RAISE EXCEPTION 'KDS_ILLEGAL_STAGE_JUMP: O item ainda possui etapas pendentes antes de ser concluído.'
+        USING ERRCODE = 'P0001';
+    END IF;
+  ELSE
+    -- Procura a próxima etapa no snapshot congelado
+    SELECT * INTO v_proxima_etapa_snap
+    FROM public.pedido_item_kds_etapas
+    WHERE kds_item_id = p_kds_item_id
+      AND ordem = v_item.ordem_etapa_atual + 1;
+
+    IF NOT FOUND OR v_proxima_etapa_snap.praca <> upper(p_proximo_estagio) THEN
+      RAISE EXCEPTION 'KDS_ILLEGAL_STAGE_JUMP: Estágio % não corresponde à próxima etapa da rota do produto.',
+        p_proximo_estagio
+        USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+
+  -- 4. Cálculo de tempo transcorrido
+  IF v_item.tempo_etapa_iniciado_em IS NOT NULL THEN
+    v_tempo_segundos := GREATEST(0, EXTRACT(EPOCH FROM (NOW() - v_item.tempo_etapa_iniciado_em))::INTEGER);
+  END IF;
+
+  -- 5. Gravação de auditoria append-only
+  INSERT INTO public.pedido_kds_estagio_historico (
+    kds_id,
+    kds_item_id,
+    pedido_id,
+    pedido_item_id,
+    estagio_origem,
+    estagio_destino,
+    praca,
+    tempo_segundos,
+    operador_id,
+    transicionado_em
+  ) VALUES (
+    v_item.kds_id,
+    v_item.id,
+    v_item.pedido_id,
+    v_item.pedido_item_id,
+    v_item.estagio_atual,
+    upper(p_proximo_estagio),
+    CASE WHEN upper(p_proximo_estagio) = 'PRONTO' THEN NULL ELSE upper(p_proximo_estagio) END,
+    v_tempo_segundos,
+    v_caller_id,
+    NOW()
+  );
+
+  -- 6. Atualização do item de produção
+  IF upper(p_proximo_estagio) = 'PRONTO' THEN
+    UPDATE public.pedido_item_producao_kds
+    SET estagio_atual = 'PRONTO',
+        praca_atual = NULL,
+        proxima_etapa = NULL,
+        operador_id = v_caller_id,
+        encerrado_em = NOW(),
+        motivo_encerramento = 'CONCLUIDO',
+        updated_at = NOW()
+    WHERE id = p_kds_item_id;
+  ELSE
+    -- Buscar se há outra etapa seguinte além desta
+    SELECT praca, sla_minutos_snapshot INTO v_nova_proxima
+    FROM public.pedido_item_kds_etapas
+    WHERE kds_item_id = p_kds_item_id
+      AND ordem = v_proxima_etapa_snap.ordem + 1;
+
+    UPDATE public.pedido_item_producao_kds
+    SET ordem_etapa_atual = v_proxima_etapa_snap.ordem,
+        estagio_atual = v_proxima_etapa_snap.praca,
+        praca_atual = v_proxima_etapa_snap.praca,
+        proxima_etapa = COALESCE(v_nova_proxima.praca, 'PRONTO'),
+        tempo_etapa_iniciado_em = NOW(),
+        sla_etapa_snapshot = v_proxima_etapa_snap.sla_minutos_snapshot,
+        operador_id = v_caller_id,
+        updated_at = NOW()
+    WHERE id = p_kds_item_id;
+  END IF;
+
+  -- 7. Atualização do Cabeçalho KDS e do Pedido Canônico
+  -- Se foi o 1º avanço fora de AGUARDANDO no KDS:
+  IF v_kds.estagio_agregado = 'AGUARDANDO' THEN
+    UPDATE public.pedido_producao_kds
+    SET iniciado_em = COALESCE(iniciado_em, NOW()),
+        estagio_agregado = upper(p_proximo_estagio),
+        updated_at = NOW()
+    WHERE id = v_item.kds_id;
+
+    IF v_pedido.status_operacional = 'aguardando_producao' THEN
+      UPDATE public.pedidos
+      SET status_operacional = 'em_producao',
+          updated_at = NOW()
+      WHERE id = v_pedido.id;
+    END IF;
+  END IF;
+
+  -- 8. Verificar se todos os itens atingiram PRONTO
+  SELECT NOT EXISTS (
+    SELECT 1 FROM public.pedido_item_producao_kds
+    WHERE kds_id = v_item.kds_id
+      AND ativo = TRUE
+      AND estagio_atual <> 'PRONTO'
+  ) INTO v_todos_prontos;
+
+  IF v_todos_prontos THEN
+    UPDATE public.pedido_producao_kds
+    SET estagio_agregado = 'PRONTO',
+        concluido_em = NOW(),
+        ativo = FALSE,
+        encerrado_em = NOW(),
+        motivo_encerramento = 'CONCLUIDO',
+        updated_at = NOW()
+    WHERE id = v_item.kds_id;
+
+    -- Conclusão canônica do pedido para pronto
+    UPDATE public.pedidos
+    SET status_operacional = 'pronto',
+        updated_at = NOW()
+    WHERE id = v_pedido.id;
+
+    INSERT INTO public.pedido_status_historico (
+      pedido_id,
+      dimensao,
+      status_anterior,
+      status_novo,
+      motivo,
+      alterado_por,
+      created_at
+    ) VALUES (
+      v_pedido.id,
+      'operacional',
+      v_pedido.status_operacional,
+      'pronto',
+      'Todos os itens concluídos na esteira KDS',
+      v_caller_id,
+      NOW()
+    );
+  END IF;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'kds_item_id', p_kds_item_id,
+    'estagio_novo', upper(p_proximo_estagio),
+    'novo_estagio', upper(p_proximo_estagio),
+    'pedido_id', v_pedido.id,
+    'todos_prontos', v_todos_prontos
+  );
+END;
+$$ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, auth;
+
+REVOKE ALL ON FUNCTION public.kds_avancar_item(UUID, VARCHAR) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.kds_avancar_item(UUID, VARCHAR) TO authenticated, service_role;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 049_whatsapp_chave_idempotencia_canonica.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 049 - RESTAURA FORMATO DA CHAVE DE IDEMPOTÊNCIA DO WHATSAPP
+-- ==============================================================================
+-- A 040 mudou a chave de TIPO:pedido:ID (contrato da 039) para TIPO:ID:0.
+-- Recria whatsapp_enfileirar_transacional da 040 com o formato canônico.
+-- A 040 também foi corrigida na fonte para instalações limpas.
+-- ==============================================================================
+
+DROP FUNCTION IF EXISTS public.whatsapp_enfileirar_transacional(text, bigint, bigint, timestamptz, jsonb);
+
+CREATE OR REPLACE FUNCTION public.whatsapp_enfileirar_transacional(
+  p_tipo TEXT,
+  p_pedido_id BIGINT DEFAULT NULL,
+  p_orcamento_id BIGINT DEFAULT NULL,
+  p_disparar_em TIMESTAMPTZ DEFAULT NOW(),
+  p_payload_extra JSONB DEFAULT '{}'::jsonb
+)
+RETURNS JSONB AS $$
+DECLARE
+  v_tpl RECORD;
+  v_cli_id BIGINT;
+  v_tel_raw TEXT;
+  v_tel_norm TEXT;
+  v_nome_cli TEXT;
+  v_total NUMERIC;
+  v_valor_pago NUMERIC;
+  v_data_ent TEXT;
+  v_hora_ent TEXT;
+  v_end_ent TEXT;
+  v_token_pub TEXT;
+  v_link_orc TEXT;
+  v_texto TEXT;
+  v_payload JSONB;
+  v_chave_idemp TEXT;
+  v_status TEXT := 'PENDENTE';
+  v_motivo_sup TEXT := NULL;
+  v_comunicacao_id BIGINT;
+  v_outbox_id UUID;
+  v_existente RECORD;
+BEGIN
+  -- 1. Validação básica de entrada
+  IF p_tipo IS NULL OR btrim(p_tipo) = '' THEN
+    RETURN jsonb_build_object('success', false, 'error', 'TIPO_INVALIDO');
+  END IF;
+
+  IF p_pedido_id IS NULL AND p_orcamento_id IS NULL THEN
+    RETURN jsonb_build_object('success', false, 'error', 'REFERENCIA_OBRIGATORIA');
+  END IF;
+
+  -- 2. Deduplicação transacional estrita (idempotência por evento)
+  -- Formato canônico da 039: TIPO:pedido:ID ou TIPO:orcamento:ID
+  IF p_pedido_id IS NOT NULL THEN
+    v_chave_idemp := p_tipo || ':pedido:' || p_pedido_id;
+  ELSE
+    v_chave_idemp := p_tipo || ':orcamento:' || p_orcamento_id;
+  END IF;
+
+  SELECT id, status INTO v_existente 
+  FROM public.comunicacao_whatsapp_outbox 
+  WHERE chave_idempotencia = v_chave_idemp;
+
+  IF FOUND THEN
+    RETURN jsonb_build_object(
+      'success', true,
+      'idempotente', true,
+      'outbox_id', v_existente.id,
+      'status', v_existente.status
+    );
+  END IF;
+
+  -- 3. Resolução dos dados de domínio
+  IF p_pedido_id IS NOT NULL THEN
+    SELECT 
+      cliente_id_rel, telefone_cliente, nome_cliente, total, 
+      to_char(data_entrega, 'DD/MM/YYYY'), hora_entrega::TEXT, endereco_entrega, valor_pago
+    INTO 
+      v_cli_id, v_tel_raw, v_nome_cli, v_total,
+      v_data_ent, v_hora_ent, v_end_ent, v_valor_pago
+    FROM public.pedidos 
+    WHERE id = p_pedido_id;
+
+    IF NOT FOUND THEN
+      RETURN jsonb_build_object('success', false, 'error', 'PEDIDO_NAO_ENCONTRADO');
+    END IF;
+  ELSE
+    SELECT 
+      cliente_id, cliente_telefone, cliente_nome, total, token_publico
+    INTO 
+      v_cli_id, v_tel_raw, v_nome_cli, v_total, v_token_pub
+    FROM public.orcamentos 
+    WHERE id = p_orcamento_id;
+
+    IF NOT FOUND THEN
+      RETURN jsonb_build_object('success', false, 'error', 'ORCAMENTO_NAO_ENCONTRADO');
+    END IF;
+    v_link_orc := 'https://lunocadoceria.com.br/orcamento.html?t=' || COALESCE(v_token_pub, '');
+  END IF;
+
+  -- 4. Normalização do telefone e checagem de supressão (zero falha no domínio)
+  v_tel_norm := public.whatsapp_normalizar_telefone_e164(v_tel_raw);
+
+  IF v_tel_raw IS NULL OR btrim(v_tel_raw) = '' THEN
+    v_status := 'SUPRIMIDO';
+    v_motivo_sup := 'SEM_TELEFONE';
+  ELSIF v_tel_norm IS NULL THEN
+    v_status := 'SUPRIMIDO';
+    v_motivo_sup := 'TELEFONE_INVALIDO';
+  END IF;
+
+  -- 5. Resolução de template versionado
+  SELECT * INTO v_tpl 
+  FROM public.whatsapp_templates 
+  WHERE codigo = p_tipo AND ativo = true 
+  ORDER BY versao DESC 
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    v_status := 'SUPRIMIDO';
+    v_motivo_sup := 'TEMPLATE_INDISPONIVEL';
+    v_texto := 'Mensagem ' || p_tipo || ' para ' || COALESCE(v_nome_cli, 'Cliente');
+    v_payload := '{}'::jsonb;
+  ELSE
+    -- Renderização básica das variáveis no snapshot
+    v_payload := jsonb_build_object(
+      'nome_cliente', COALESCE(v_nome_cli, 'Cliente'),
+      'pedido_id', COALESCE(p_pedido_id::TEXT, ''),
+      'orcamento_id', COALESCE(p_orcamento_id::TEXT, ''),
+      'total', COALESCE(to_char(v_total, 'FM999G990D00'), '0,00'),
+      'valor_pago', COALESCE(to_char(v_valor_pago, 'FM999G990D00'), '0,00'),
+      'data_entrega', COALESCE(v_data_ent, ''),
+      'hora_entrega', COALESCE(v_hora_ent, ''),
+      'endereco_entrega', COALESCE(v_end_ent, ''),
+      'link_orcamento', COALESCE(v_link_orc, ''),
+      'hora_limite', '19:00'
+    );
+
+    v_texto := v_tpl.conteudo;
+    v_texto := replace(v_texto, '{{nome_cliente}}', COALESCE(v_nome_cli, 'Cliente'));
+    v_texto := replace(v_texto, '{{pedido_id}}', COALESCE(p_pedido_id::TEXT, ''));
+    v_texto := replace(v_texto, '{{orcamento_id}}', COALESCE(p_orcamento_id::TEXT, ''));
+    v_texto := replace(v_texto, '{{total}}', COALESCE(to_char(v_total, 'FM999G990D00'), '0,00'));
+    v_texto := replace(v_texto, '{{valor_pago}}', COALESCE(to_char(v_valor_pago, 'FM999G990D00'), '0,00'));
+    v_texto := replace(v_texto, '{{data_entrega}}', COALESCE(v_data_ent, ''));
+    v_texto := replace(v_texto, '{{hora_entrega}}', COALESCE(v_hora_ent, ''));
+    v_texto := replace(v_texto, '{{endereco_entrega}}', COALESCE(v_end_ent, ''));
+    v_texto := replace(v_texto, '{{link_orcamento}}', COALESCE(v_link_orc, ''));
+    v_texto := replace(v_texto, '{{hora_limite}}', '19:00');
+
+    -- Merge de payload extra, se fornecido
+    IF p_payload_extra IS NOT NULL AND p_payload_extra <> '{}'::jsonb THEN
+      v_payload := v_payload || p_payload_extra;
+    END IF;
+  END IF;
+
+  -- 6. Registra na verdade comercial comunicacoes_cliente (CRM histórico)
+  INSERT INTO public.comunicacoes_cliente (
+    orcamento_id, pedido_id, tipo, canal, destinatario,
+    mensagem_snapshot, status, chave_idempotencia, metadata
+  ) VALUES (
+    p_orcamento_id,
+    p_pedido_id,
+    p_tipo,
+    'whatsapp_automatico',
+    COALESCE(v_tel_norm, v_tel_raw, 'DESCONHECIDO'),
+    v_texto,
+    CASE WHEN v_status = 'SUPRIMIDO' THEN 'falhou' ELSE 'gerado' END,
+    v_chave_idemp,
+    jsonb_build_object(
+      'motivo_supressao', v_motivo_sup,
+      'template_codigo', COALESCE(v_tpl.codigo, p_tipo),
+      'template_versao', COALESCE(v_tpl.versao, 'v1')
+    )
+  )
+  ON CONFLICT (chave_idempotencia) DO UPDATE SET
+    updated_at = NOW()
+  RETURNING id INTO v_comunicacao_id;
+
+  -- 7. Inserção na Outbox técnica (transporte)
+  INSERT INTO public.comunicacao_whatsapp_outbox (
+    comunicacao_id,
+    chave_idempotencia,
+    cliente_id,
+    pedido_id,
+    orcamento_id,
+    template_codigo,
+    template_versao,
+    categoria,
+    telefone_e164_snapshot,
+    mensagem_texto_snapshot,
+    payload_renderizado,
+    status,
+    motivo_supressao,
+    disparar_em,
+    proxima_tentativa_em
+  ) VALUES (
+    v_comunicacao_id,
+    v_chave_idemp,
+    v_cli_id,
+    p_pedido_id,
+    p_orcamento_id,
+    COALESCE(v_tpl.codigo, p_tipo),
+    COALESCE(v_tpl.versao, '1.0'),
+    COALESCE(v_tpl.categoria, 'TRANSACIONAL'),
+    v_tel_norm,
+    v_texto,
+    v_payload,
+    v_status,
+    v_motivo_sup,
+    COALESCE(p_disparar_em, NOW()),
+    COALESCE(p_disparar_em, NOW())
+  )
+  RETURNING id INTO v_outbox_id;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'idempotente', false,
+    'outbox_id', v_outbox_id,
+    'comunicacao_id', v_comunicacao_id,
+    'status', v_status,
+    'motivo_supressao', v_motivo_sup
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth, extensions;
+
+
+REVOKE ALL ON FUNCTION public.whatsapp_enfileirar_transacional(TEXT, BIGINT, BIGINT, TIMESTAMPTZ, JSONB) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.whatsapp_enfileirar_transacional(TEXT, BIGINT, BIGINT, TIMESTAMPTZ, JSONB) TO service_role;

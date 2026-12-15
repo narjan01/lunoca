@@ -412,10 +412,10 @@ BEGIN
 
   -- 7.7. Baixa física e liberação da reserva no estoque (SELECT FOR UPDATE)
   IF v_pedido.itens_json IS NOT NULL AND jsonb_typeof(v_pedido.itens_json) = 'array' THEN
-    FOR v_item IN SELECT * FROM jsonb_array_elements(v_pedido.itens_json)
+    FOR v_item IN SELECT value AS elem FROM jsonb_array_elements(v_pedido.itens_json)
     LOOP
-      v_prod_id := (v_item->>'id')::BIGINT;
-      v_qtd := GREATEST(1, COALESCE((v_item->>'quantidade')::INTEGER, 1));
+      v_prod_id := (v_item.elem->>'id')::BIGINT;
+      v_qtd := GREATEST(1, COALESCE((v_item.elem->>'quantidade')::INTEGER, 1));
 
       IF v_prod_id IS NOT NULL THEN
         SELECT id, nome, estoque_fisico, estoque_reservado, controlar_estoque
