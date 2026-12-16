@@ -167,6 +167,8 @@ function alterarQuantidade(index, delta) {
 function removerItemCarrinho(index) {
   if (!carrinho[index]) return;
   carrinho.splice(index, 1);
+  // Toast antigo de "adicionado" não pode ficar sobre o carrinho atualizado
+  document.getElementById('toast-container-global')?.replaceChildren();
   salvarCarrinhoLocal();
   atualizarBotaoCarrinho();
   renderizarItensCheckout();
