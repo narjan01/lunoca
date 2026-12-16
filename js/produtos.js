@@ -1,3 +1,49 @@
+
+// ===== Upload de imagens: validação e compressão compartilhadas =====
+const UPLOAD_TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const UPLOAD_TAMANHO_MAX = 10 * 1024 * 1024; // 10MB (limite dos buckets)
+
+function validarArquivoImagem(file) {
+  if (!file) return 'Nenhum arquivo selecionado.';
+  const tipo = (file.type || '').toLowerCase();
+  const ehHeic = tipo.includes('heic') || tipo.includes('heif') || /\.(heic|heif)$/i.test(file.name || '');
+  if (!UPLOAD_TIPOS_ACEITOS.includes(tipo) && !ehHeic) {
+    return `Formato não aceito (${tipo || 'desconhecido'}). Envie uma foto JPG, PNG, WebP ou GIF.`;
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    return 'Foto muito grande (acima de 25MB). Envie uma imagem menor.';
+  }
+  return null;
+}
+
+// Reduz fotos de celular (5-12MB) para no máximo 1600px/JPEG antes de enviar.
+// GIF e arquivos já pequenos passam intactos; se o navegador não decodificar
+// (ex.: HEIC no Chrome), devolve o original e a validação do bucket decide.
+async function comprimirImagemParaUpload(file, maxDim = 1600) {
+  try {
+    if (!file || file.type === 'image/gif' || typeof createImageBitmap !== 'function') return file;
+    const bitmap = await createImageBitmap(file);
+    const maior = Math.max(bitmap.width, bitmap.height);
+    if (maior <= maxDim && file.size <= 1.5 * 1024 * 1024 && UPLOAD_TIPOS_ACEITOS.includes(file.type)) {
+      bitmap.close?.();
+      return file;
+    }
+    const escala = Math.min(1, maxDim / maior);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * escala);
+    canvas.height = Math.round(bitmap.height * escala);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
+    if (!blob) return file;
+    const nome = (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], nome, { type: 'image/jpeg' });
+  } catch (e) {
+    console.warn('[Upload] Compressão não foi possível, enviando original:', e.message);
+    return file;
+  }
+}
+
 let categoriaSelecionada = 'todos';
 let termoBuscaCardapio = '';
 let modalQtdAtual = 1;
@@ -470,9 +516,19 @@ async function uploadReferenciasCliente(input, codigo, tipo, maxImagens) {
 
   if (statusEl) statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando imagem(ns)...';
 
-  for (const file of files) {
-    if (file.size > 10 * 1024 * 1024) {
-      mostrarToast(`O arquivo "${file.name}" excede o limite máximo de 10MB.`, 'aviso');
+  let enviadas = 0;
+  let falhas = 0;
+  for (const original of files) {
+    const erroValidacao = validarArquivoImagem(original);
+    if (erroValidacao) {
+      mostrarToast(`"${original.name}": ${erroValidacao}`, 'aviso');
+      falhas++;
+      continue;
+    }
+    const file = await comprimirImagemParaUpload(original);
+    if (file.size > UPLOAD_TAMANHO_MAX) {
+      mostrarToast(`O arquivo "${original.name}" excede o limite máximo de 10MB.`, 'aviso');
+      falhas++;
       continue;
     }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -481,27 +537,36 @@ async function uploadReferenciasCliente(input, codigo, tipo, maxImagens) {
     try {
       const { data, error } = await supabaseClient.storage
         .from('pedido-referencias')
-        .upload(storagePath, file, { upsert: false });
+        .upload(storagePath, file, { upsert: false, contentType: file.type });
 
       if (error) throw error;
 
       lista.push({
         storage_path: data.path,
-        nome_original: file.name,
+        nome_original: original.name,
         tamanho_bytes: file.size,
         mime_type: file.type || 'image/jpeg'
       });
+      window._previewReferencias = window._previewReferencias || {};
+      window._previewReferencias[data.path] = URL.createObjectURL(file);
+      enviadas++;
     } catch (err) {
       console.error('[Upload Referencia] Erro:', err);
-      mostrarToast(`Falha ao enviar "${file.name}": ${err.message}`, 'erro');
+      mostrarToast(`Falha ao enviar "${original.name}": ${err.message || 'tente novamente.'}`, 'erro');
+      falhas++;
     }
   }
 
-  if (statusEl) statusEl.innerHTML = `✅ ${lista.length} foto(s) anexada(s)`;
+  if (statusEl) {
+    statusEl.innerHTML = lista.length > 0
+      ? `✅ ${lista.length} foto(s) anexada(s)${falhas ? ` — ${falhas} falhou(aram), tente de novo` : ''}`
+      : '❌ Nenhuma foto foi enviada. Verifique o formato (JPG/PNG) e tente de novo.';
+    statusEl.style.color = lista.length > 0 ? '' : '#dc2626';
+  }
   if (previewEl) {
     previewEl.innerHTML = lista.map((arq, idx) => `
       <div style="position:relative; width:48px; height:48px; border:1px solid #cbd5e1; border-radius:6px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; overflow:hidden;" title="${escapeHTML(arq.nome_original)}">
-        <i class="fa-solid fa-image" style="color:var(--primary);"></i>
+        ${(window._previewReferencias && window._previewReferencias[arq.storage_path]) ? `<img src="${window._previewReferencias[arq.storage_path]}" alt="" style="width:100%;height:100%;object-fit:cover;">` : '<i class="fa-solid fa-image" style="color:var(--primary);"></i>'}
         <button type="button" onclick="removerFotoReferencia('${codigo}', ${idx}, ${maxImagens})" style="position:absolute; top:0; right:0; background:rgba(220,38,38,0.85); color:#fff; border:none; width:16px; height:16px; font-size:10px; cursor:pointer; line-height:16px; text-align:center;">&times;</button>
       </div>
     `).join('');
@@ -519,7 +584,7 @@ function removerFotoReferencia(codigo, idx, maxImagens) {
     if (previewEl) {
       previewEl.innerHTML = lista.map((arq, i) => `
         <div style="position:relative; width:48px; height:48px; border:1px solid #cbd5e1; border-radius:6px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; overflow:hidden;" title="${escapeHTML(arq.nome_original)}">
-          <i class="fa-solid fa-image" style="color:var(--primary);"></i>
+          ${(window._previewReferencias && window._previewReferencias[arq.storage_path]) ? `<img src="${window._previewReferencias[arq.storage_path]}" alt="" style="width:100%;height:100%;object-fit:cover;">` : '<i class="fa-solid fa-image" style="color:var(--primary);"></i>'}
           <button type="button" onclick="removerFotoReferencia('${codigo}', ${i}, ${maxImagens})" style="position:absolute; top:0; right:0; background:rgba(220,38,38,0.85); color:#fff; border:none; width:16px; height:16px; font-size:10px; cursor:pointer; line-height:16px; text-align:center;">&times;</button>
         </div>
       `).join('');
@@ -1183,62 +1248,87 @@ window.uploadReferenciasCliente = uploadReferenciasCliente;
 window.removerFotoReferencia = removerFotoReferencia;
 
 async function prepararUpload(input) {
-  if (input.files && input.files[0]) {
-    var file = input.files[0];
-    document.getElementById('lbl-upload').innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Processando...";
-    document.getElementById('upload-status').innerText = "Enviando imagem...";
-    document.getElementById('btn-salvar-produto').disabled = true;
+  const lbl = document.getElementById('lbl-upload');
+  const status = document.getElementById('upload-status');
+  const btnSalvar = document.getElementById('btn-salvar-produto');
+  const campoImg = document.getElementById('prod-img');
+  const fileOriginal = input.files && input.files[0];
+  if (!fileOriginal) return;
 
-    try {
-      // 1. Tenta upload no bucket 'produtos' do Supabase Storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = Date.now() + '_' + Math.random().toString(36).substring(7) + '.' + fileExt;
-      const filePath = 'itens/' + fileName;
+  const erroValidacao = validarArquivoImagem(fileOriginal);
+  if (erroValidacao) {
+    if (status) { status.innerText = '❌ ' + erroValidacao; status.style.color = 'red'; }
+    mostrarToast(erroValidacao, 'aviso');
+    input.value = '';
+    return;
+  }
 
-      const { data: storageData, error: storageError } = await supabaseClient.storage
-        .from('produtos')
-        .upload(filePath, file, { cacheControl: '3600', upsert: false });
+  if (lbl) lbl.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Processando...";
+  if (status) { status.innerText = 'Otimizando e enviando imagem...'; status.style.color = ''; }
+  if (btnSalvar) btnSalvar.disabled = true;
 
-      if (!storageError && storageData) {
-        const { data: publicUrlData } = supabaseClient.storage
-          .from('produtos')
-          .getPublicUrl(filePath);
-
-        document.getElementById('upload-status').innerText = "✅ Foto hospedada no Supabase!";
-        document.getElementById('upload-status').style.color = "green";
-        document.getElementById('lbl-upload').innerHTML = "<i class='fa-solid fa-check'></i> " + escapeHTML(file.name);
-        document.getElementById('prod-img').value = publicUrlData.publicUrl;
-        document.getElementById('btn-salvar-produto').disabled = false;
-        return;
-      }
-
-      // 2. Fallback seguro via Cloudflare Functions (/api/upload-image)
-      let formData = new FormData();
-      formData.append("image", file);
-
-      const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
-      const token = session?.access_token || '';
-
-      const resp = await fetch("/api/upload-image", {
-        method: "POST",
-        headers: token ? { "Authorization": `Bearer ${token}` } : {},
-        body: formData
-      });
-      const data = await resp.json();
-      if (resp.ok && data.success && data.url) {
-        document.getElementById('upload-status').innerText = "✅ Foto hospedada!";
-        document.getElementById('upload-status').style.color = "green";
-        document.getElementById('lbl-upload').innerHTML = "<i class='fa-solid fa-check'></i> " + escapeHTML(file.name);
-        document.getElementById('prod-img').value = data.url;
-        document.getElementById('btn-salvar-produto').disabled = false;
-      } else {
-        throw new Error(data.error || "Falha no upload.");
-      }
-    } catch (err) {
-      console.error(err);
-      document.getElementById('upload-status').innerText = "❌ Erro ao enviar.";
-      document.getElementById('upload-status').style.color = "red";
-      document.getElementById('btn-salvar-produto').disabled = false;
+  const concluir = (url, onde) => {
+    if (campoImg) campoImg.value = url;
+    if (status) { status.innerText = `✅ Foto hospedada (${onde})!`; status.style.color = 'green'; }
+    if (lbl) lbl.innerHTML = "<i class='fa-solid fa-check'></i> " + escapeHTML(fileOriginal.name);
+    // Preview da foto escolhida ao lado do status
+    if (status && !document.getElementById('upload-preview')) {
+      const img = document.createElement('img');
+      img.id = 'upload-preview';
+      img.alt = 'Pré-visualização da foto do produto';
+      img.style.cssText = 'display:block;width:72px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;';
+      status.after(img);
     }
+    const preview = document.getElementById('upload-preview');
+    if (preview) preview.src = url;
+  };
+
+  try {
+    const file = await comprimirImagemParaUpload(fileOriginal);
+    if (file.size > UPLOAD_TAMANHO_MAX) {
+      throw new Error('Foto acima de 10MB mesmo após otimizar. Envie uma imagem menor.');
+    }
+    const extPorTipo = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+    const fileExt = extPorTipo[file.type] || 'jpg';
+    const filePath = 'itens/' + Date.now() + '_' + Math.random().toString(36).substring(2, 9) + '.' + fileExt;
+
+    // 1. Bucket 'produtos' do Supabase Storage (migration 051)
+    const { data: storageData, error: storageError } = await supabaseClient.storage
+      .from('produtos')
+      .upload(filePath, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+
+    if (!storageError && storageData) {
+      const { data: publicUrlData } = supabaseClient.storage.from('produtos').getPublicUrl(filePath);
+      concluir(publicUrlData.publicUrl, 'Supabase');
+      return;
+    }
+    console.warn('[Upload Produto] Storage direto falhou, tentando /api/upload-image:', storageError?.message);
+
+    // 2. Fallback via Cloudflare Functions (service role / imgbb)
+    const formData = new FormData();
+    formData.append('image', file);
+    const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
+    const token = session?.access_token || '';
+    if (!token) throw new Error('Sessão expirada. Faça login novamente para enviar a foto.');
+
+    const resp = await fetch('/api/upload-image', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+      body: formData
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok && data.success && data.url) {
+      concluir(data.url, data.provider === 'imgbb' ? 'ImgBB' : 'servidor');
+    } else {
+      throw new Error(data.error || `Falha no upload (HTTP ${resp.status}).`);
+    }
+  } catch (err) {
+    console.error('[Upload Produto]', err);
+    if (status) { status.innerText = '❌ ' + (err.message || 'Erro ao enviar.'); status.style.color = 'red'; }
+    if (lbl) lbl.innerHTML = "<i class='fa-solid fa-cloud-arrow-up'></i> Escolher foto...";
+    mostrarToast(err.message || 'Erro ao enviar a foto.', 'erro');
+  } finally {
+    if (btnSalvar) btnSalvar.disabled = false;
+    input.value = ''; // permite reescolher o mesmo arquivo
   }
 }

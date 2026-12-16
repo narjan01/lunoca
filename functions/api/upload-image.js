@@ -21,12 +21,34 @@ export async function onRequestPost(context) {
     const incomingFormData = await request.formData();
     const imageFile = incomingFormData.get('image');
 
-    if (!imageFile) {
+    if (!imageFile || typeof imageFile !== 'object' || typeof imageFile.size !== 'number') {
       return new Response(JSON.stringify({
         success: false,
         error: 'Nenhuma imagem foi enviada no campo "image".'
       }), {
         status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+
+    // Validação de tipo/tamanho no servidor (não confia no front)
+    const TIPOS_ACEITOS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+    const fileExt = TIPOS_ACEITOS[(imageFile.type || '').toLowerCase()];
+    if (!fileExt) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: 'Formato não aceito. Envie uma foto JPG, PNG, WebP ou GIF.'
+      }), {
+        status: 415,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
+    }
+    if (imageFile.size > 10 * 1024 * 1024) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: 'Foto acima do limite de 10MB. Envie uma imagem menor.'
+      }), {
+        status: 413,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
@@ -37,18 +59,21 @@ export async function onRequestPost(context) {
     // 1. Provedor Primário: Supabase Storage (Privado & Seguro via Service Role)
     if (supabaseUrl && serviceKey) {
       try {
-        const fileExt = (imageFile.name || 'image.jpg').split('.').pop() || 'jpg';
         const fileName = `upload_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
         const storageRes = await fetch(`${supabaseUrl}/storage/v1/object/produtos/itens/${fileName}`, {
           method: 'POST',
           headers: {
             apikey: serviceKey,
             Authorization: `Bearer ${serviceKey}`,
-            'Content-Type': imageFile.type || 'image/jpeg'
+            'Content-Type': imageFile.type,
+            'x-upsert': 'false'
           },
           body: imageFile
         });
 
+        if (!storageRes.ok) {
+          console.warn('[Upload Image] Supabase Storage recusou:', storageRes.status, await storageRes.text().catch(() => ''));
+        }
         if (storageRes.ok) {
           const publicUrl = `${supabaseUrl}/storage/v1/object/public/produtos/itens/${fileName}`;
           return new Response(JSON.stringify({
@@ -77,8 +102,18 @@ export async function onRequestPost(context) {
         body: outFormData
       });
 
-      const imgbbData = await imgbbRes.json();
+      const imgbbData = await imgbbRes.json().catch(() => ({}));
 
+      if (!imgbbRes.ok || !imgbbData.success) {
+        console.warn('[Upload Image] ImgBB recusou:', imgbbRes.status, imgbbData?.error?.message || imgbbData?.status_txt || '');
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'O provedor de imagens recusou o envio. Tente outra foto ou novamente em instantes.'
+        }), {
+          status: 502,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
       if (imgbbRes.ok && imgbbData.success) {
         return new Response(JSON.stringify({
           success: true,
