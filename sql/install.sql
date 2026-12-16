@@ -3,7 +3,7 @@
 -- ==========================================================================
 -- ⚠️  NÃO EDITE ESTE ARQUIVO À MÃO. Ele é gerado por: node scripts/build-sql.mjs
 -- Fonte canônica: sql/baseline/000_baseline_ate_migration_010.sql + supabase/migrations/ (> 010)
--- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql, 045_remover_overload_confirmar_pagamento.sql, 046_corrigir_confirmar_pagamento_jsonb.sql, 047_pedido_status_historico_motivo.sql, 048_kds_avancar_item_novo_estagio.sql, 049_whatsapp_chave_idempotencia_canonica.sql, 050_gateway_webhook_eventos_status.sql
+-- Migrations incluídas: 011_etapa2_fechamento_concorrencia.sql, 012_hardening_politicas_e_nucleo.sql, 013_etapa3_orcamentos_conversao_comercial.sql, 014_governanca_catalogo_estoque_e_portas_dominio.sql, 015_comunicacao_whatsapp_e_relacionamento.sql, 016_reconciliacao_pos_015.sql, 017_aprovacao_orcamento_versao_obrigatoria.sql, 018_credito_cliente_carteira_financeira.sql, 019_crm_cliente_visao_360.sql, 020_agenda_producao_operacional.sql, 021_dashboard_gerencial_indicadores.sql, 022_compras_fornecedores_estoque_insumos.sql, 023_tesouraria_fluxo_caixa_conciliacao.sql, 024_fidelidade_recompra_campanhas.sql, 025_portal_cliente_minha_conta.sql, 026_logistica_rotas_entregas.sql, 027_lotes_validade_rastreabilidade_qualidade.sql, 028_engenharia_custos_precificacao_margens.sql, 029_alertas_auditoria_healthcheck_global.sql, 030_equipe_turnos_escalas_capacidade_real.sql, 031_expedicao_pdv_retirada_segura.sql, 032_pdv_rapido_pronta_entrega.sql, 033_hotfix_orcamentos_admin.sql, 034_caixa_pdv_sessoes_fechamento.sql, 035_hotfix_pdv_historico_caixa_ownership.sql, 038_kds_producao_tempo_real.sql, 039_whatsapp_automatico_outbox.sql, 040_hotfix_checkout_pix_whatsapp_e2e.sql, 041_dinamismo_admin_kds_retirada_sync.sql, 042_kds_restaurar_semantica_fail_closed.sql, 043_personalizacao_briefing_produtos.sql, 044_kds_bloqueio_briefing_pendente.sql, 045_remover_overload_confirmar_pagamento.sql, 046_corrigir_confirmar_pagamento_jsonb.sql, 047_pedido_status_historico_motivo.sql, 048_kds_avancar_item_novo_estagio.sql, 049_whatsapp_chave_idempotencia_canonica.sql, 050_gateway_webhook_eventos_status.sql, 051_bucket_produtos_storage.sql
 -- Execução única e idempotente no SQL Editor do Supabase.
 -- ==========================================================================
 
@@ -37876,3 +37876,53 @@ BEGIN
     WHERE status_processamento IS NOT NULL;
   END IF;
 END $$;
+
+
+-- ==========================================================================
+-- >>> MIGRATION 051_bucket_produtos_storage.sql
+-- ==========================================================================
+
+-- ==============================================================================
+-- 051 - BUCKET 'produtos' DO SUPABASE STORAGE (FOTOS DO CATÁLOGO)
+-- ==============================================================================
+-- O front (prepararUpload) e a function /api/upload-image sempre tentaram o
+-- bucket 'produtos', mas nenhuma migration o criava (só 'pedido-referencias',
+-- na 043). Sem o bucket, todo upload caía no fallback ImgBB — ou falhava com
+-- 502 quando IMGBB_API_KEY não estava configurada.
+-- Bucket público (foto de catálogo é pública), limite 10MB, só imagens.
+-- Leitura pública; escrita apenas admin/operador (service role ignora RLS).
+-- ==============================================================================
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'produtos',
+  'produtos',
+  true,
+  10485760, -- 10MB
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = EXCLUDED.public,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "Leitura publica de fotos de produtos" ON storage.objects;
+CREATE POLICY "Leitura publica de fotos de produtos" ON storage.objects
+  FOR SELECT TO PUBLIC, anon, authenticated
+  USING (bucket_id = 'produtos');
+
+DROP POLICY IF EXISTS "Equipe envia fotos de produtos" ON storage.objects;
+CREATE POLICY "Equipe envia fotos de produtos" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'produtos' AND public.is_admin_or_operator());
+
+DROP POLICY IF EXISTS "Equipe atualiza fotos de produtos" ON storage.objects;
+CREATE POLICY "Equipe atualiza fotos de produtos" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'produtos' AND public.is_admin_or_operator())
+  WITH CHECK (bucket_id = 'produtos' AND public.is_admin_or_operator());
+
+DROP POLICY IF EXISTS "Equipe exclui fotos de produtos" ON storage.objects;
+CREATE POLICY "Equipe exclui fotos de produtos" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'produtos' AND public.is_admin_or_operator());
