@@ -30,12 +30,16 @@ async function carregarFinanceiroAdmin() {
   }
 
   try {
-    // 1. Garante que os pedidos estejam carregados
-    if (!pedidosGlobal || pedidosGlobal.length === 0) {
-      const { data: peds } = await supabaseClient
-        .from('pedidos')
-        .select('*')
-        .order('data_pedido', { ascending: false });
+    // 1. Recarrega os pedidos sempre (cache antigo gerava números velhos)
+    const { data: peds, error: errPeds } = await supabaseClient
+      .from('pedidos')
+      .select('*')
+      .order('data_pedido', { ascending: false });
+    if (errPeds) {
+      console.error('[Financeiro] Falha ao recarregar pedidos:', errPeds.message);
+      if (typeof mostrarToast === 'function') mostrarToast('Pedidos não sincronizados: ' + errPeds.message, 'erro', 5000);
+      if (!pedidosGlobal) pedidosGlobal = [];
+    } else {
       pedidosGlobal = peds || [];
     }
 

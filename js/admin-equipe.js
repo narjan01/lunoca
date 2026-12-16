@@ -693,7 +693,7 @@ export function abrirModalNovoColaborador() {
 
         <div style="margin-bottom: 1.5rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Telefone</label>
-          <input type="text" id="modal-colab-tel" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" placeholder="(85) 99999-0000">
+          <input type="text" id="modal-colab-tel" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" placeholder="(83) 99999-0000">
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">

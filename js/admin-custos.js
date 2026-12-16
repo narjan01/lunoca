@@ -94,26 +94,30 @@ async function carregarCustosAdmin() {
     custosDashboardCache = dashData;
 
     // 2. Margens consolidadas do catálogo
-    const { data: prodData } = await supabaseClient.rpc('obter_margens_produtos_admin', {
+    const { data: prodData, error: prodErr } = await supabaseClient.rpc('obter_margens_produtos_admin', {
       p_limite: 100
     });
     margensProdutosCache = prodData?.produtos || [];
 
     // 3. Recursos de produção
-    const { data: recData } = await supabaseClient
+    const { data: recData, error: recErr } = await supabaseClient
       .from('recursos_producao')
       .select('*')
       .order('id', { ascending: true });
     recursosProducaoCache = recData || [];
 
     // 4. Políticas de precificação
-    const { data: polData } = await supabaseClient
+    const { data: polData, error: polErr } = await supabaseClient
       .from('politicas_precificacao')
       .select('*')
       .order('id', { ascending: true });
     politicasPrecificacaoCache = polData || [];
 
     mudarSubAbaCustos(subAbaCustosAtual);
+    const errosSecundarios = [prodErr, recErr, polErr].filter(Boolean);
+    if (errosSecundarios.length && typeof mostrarToast === 'function') {
+      mostrarToast('Parte dos dados de Custos não carregou: ' + errosSecundarios.map(e => e.message).join('; '), 'erro', 6000);
+    }
   } catch (err) {
     console.error('Erro ao carregar custos admin:', err);
     container.innerHTML = `

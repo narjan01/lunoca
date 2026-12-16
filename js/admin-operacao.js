@@ -37,8 +37,11 @@ async function carregarDashboardHoje() {
   try {
     // 1.1 Consulta métricas consolidadas via RPC do ledger contábil
     const { data: metricas, error: errMetricas } = await supabaseClient.rpc('obter_resumo_operacao_hoje');
-    if (errMetricas) {
-      console.warn('[Dashboard Hoje] Erro na RPC obter_resumo_operacao_hoje:', errMetricas);
+    if (errMetricas || (metricas && metricas.success === false)) {
+      console.warn('[Dashboard Hoje] Erro na RPC obter_resumo_operacao_hoje:', errMetricas || metricas);
+      const msg = (errMetricas && errMetricas.message) || metricas?.error || 'erro desconhecido';
+      if (alertContainer) alertContainer.innerHTML = `<div style="margin-bottom:12px; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; padding:10px 14px; border-radius:8px; font-size:13px; color:#991b1b;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;"></i><strong>Métricas de hoje indisponíveis:</strong> ${escapeHTML(msg)}</div>`;
+      if (typeof mostrarToast === 'function') mostrarToast('Métricas de hoje indisponíveis: ' + msg, 'erro', 5000);
     }
 
     if (containerMetricas && metricas && metricas.success) {
@@ -221,9 +224,11 @@ function filtrarCentralEncomendas(filtro) {
   carregarCentralEncomendas(filtro);
 }
 
+var _debounceBuscaCentralTimer = null;
 function buscarCentralEncomendasInput(e) {
   termoBuscaCentralEncomendas = e.target.value;
-  carregarCentralEncomendas();
+  clearTimeout(_debounceBuscaCentralTimer);
+  _debounceBuscaCentralTimer = setTimeout(() => carregarCentralEncomendas(), 350);
 }
 
 // --------------------------------------------------------------------------

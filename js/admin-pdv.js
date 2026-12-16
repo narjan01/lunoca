@@ -744,6 +744,10 @@ function exibirSucessoPdv(res) {
 
   if (detEl) {
     detEl.innerHTML = `
+      <div style="text-align:center; margin-bottom:0.5rem;">
+        <strong>Lunoca Doceria</strong><br>
+        <span style="font-size:0.78rem;">R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB, 58069-623<br>WhatsApp: (83) 99636-4748</span>
+      </div>
       <div><strong>Status:</strong> ${res.status_operacional?.toUpperCase()} / ${res.status_financeiro?.toUpperCase()}</div>
       <div><strong>Total Pago:</strong> ${Number(res.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
       <div><strong>Forma:</strong> ${res.forma_pagamento?.toUpperCase()}</div>

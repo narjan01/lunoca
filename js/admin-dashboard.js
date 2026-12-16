@@ -70,13 +70,20 @@ function calcularDatasPeriodoDashboard(periodo) {
 
 async function mudarPeriodoDashboard(periodo) {
   periodoDashboardAtual = periodo;
-  document.querySelectorAll('.btn-periodo-dash').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('#admin-tab-dashboard .btn-periodo-dash').forEach(btn => btn.classList.remove('active'));
   const btnAtivo = document.getElementById(`btn-dash-${periodo}`);
   if (btnAtivo) btnAtivo.classList.add('active');
 
   const customContainer = document.getElementById('dash-filtro-datas-custom');
   if (customContainer) {
     customContainer.style.display = periodo === 'custom' ? 'flex' : 'none';
+    if (periodo === 'custom') {
+      const datas = calcularDatasPeriodoDashboard('mes_atual');
+      const ini = document.getElementById('dash-data-inicio');
+      const fim = document.getElementById('dash-data-fim');
+      if (ini && !ini.value) ini.value = dataInicioDashboardCustom || datas.inicio;
+      if (fim && !fim.value) fim.value = dataFimDashboardCustom || datas.fim;
+    }
   }
 
   if (periodo !== 'custom') {

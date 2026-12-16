@@ -501,42 +501,67 @@ async function conciliarRapidoLancamento(origemTipo, origemId, valorInterno) {
   }
 }
 
-async function abrirModalAjusteTesouraria() {
+function abrirModalAjusteTesouraria() {
   const contas = cachePosicaoTesouraria?.contas_financeiras || [];
   if (contas.length === 0) {
     if (typeof mostrarToast === 'function') mostrarToast('Carregue a posição de tesouraria primeiro.', 'aviso');
     return;
   }
-
-  const tipo = prompt('Tipo de ajuste (digite "entrada" ou "saida"):', 'saida');
-  if (!tipo || !['entrada', 'saida'].includes(tipo.trim().toLowerCase())) return;
-
-  const valorStr = prompt('Valor do ajuste (R$):', '0.00');
-  const valor = Number(String(valorStr || '').replace(',', '.'));
-  if (!valor || valor <= 0) return;
-
-  const motivo = prompt('Motivo auditável do ajuste (mínimo 5 caracteres):', '');
-  if (!motivo || motivo.trim().length < 5) {
-    if (typeof mostrarToast === 'function') mostrarToast('Informe um motivo com pelo menos 5 caracteres.', 'aviso');
-    return;
-  }
-
-  try {
-    const { data, error } = await supabaseClient.rpc('registrar_ajuste_tesouraria_admin', {
-      p_conta_financeira_id: contas[0].id,
-      p_tipo: tipo.trim().toLowerCase(),
-      p_valor: valor,
-      p_motivo: motivo.trim(),
-      p_idempotency_key: `ui_aj_${Date.now()}`
-    });
-    if (error) throw error;
-    if (!data || !data.success) throw new Error(data?.error || 'Erro ao registrar ajuste.');
-
-    if (typeof mostrarToast === 'function') mostrarToast('Ajuste de tesouraria registrado com sucesso!', 'sucesso');
-    await carregarTesourariaAdmin();
-  } catch (err) {
-    if (typeof mostrarToast === 'function') mostrarToast(err.message || 'Erro ao registrar ajuste', 'erro');
-  }
+  document.getElementById('modal-ajuste-tesouraria')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'modal-ajuste-tesouraria';
+  overlay.className = 'modal-overlay';
+  overlay.style.display = 'flex';
+  const opcoes = contas.map(c => `<option value="${Number(c.id)}">${escTesouraria(c.nome || ('Conta #' + c.id))}${c.saldo_estimado_atual != null ? " — " + formatarMoedaTesouraria(c.saldo_estimado_atual) : ''}</option>`).join('');
+  overlay.innerHTML = `
+    <div class="modal-content" style="max-width:440px; width:92vw;">
+      <h3 style="margin-top:0;"><i class="fa-solid fa-scale-balanced"></i> Ajuste de Tesouraria</h3>
+      <div class="form-group"><label for="aj-tes-conta">Conta financeira</label>
+        <select id="aj-tes-conta" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:16px;">${opcoes}</select></div>
+      <div class="form-group"><label for="aj-tes-tipo">Tipo</label>
+        <select id="aj-tes-tipo" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:16px;">
+          <option value="saida">Saída</option><option value="entrada">Entrada</option></select></div>
+      <div class="form-group"><label for="aj-tes-valor">Valor (R$)</label>
+        <input type="number" inputmode="decimal" step="0.01" min="0" id="aj-tes-valor" placeholder="0,00" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:16px; box-sizing:border-box;"></div>
+      <div class="form-group"><label for="aj-tes-motivo">Motivo auditável (mín. 5 caracteres)</label>
+        <input type="text" id="aj-tes-motivo" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-size:16px; box-sizing:border-box;"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button type="button" id="aj-tes-cancelar" class="btn-outline" style="flex:1; min-height:44px;">Cancelar</button>
+        <button type="button" id="aj-tes-confirmar" class="btn-primary" style="flex:2; min-height:44px;">Registrar Ajuste</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#aj-tes-cancelar').addEventListener('click', () => overlay.remove());
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  overlay.querySelector('#aj-tes-confirmar').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    const contaId = Number(overlay.querySelector('#aj-tes-conta').value);
+    const tipo = overlay.querySelector('#aj-tes-tipo').value;
+    const valor = Number(String(overlay.querySelector('#aj-tes-valor').value || '').replace(',', '.'));
+    const motivo = overlay.querySelector('#aj-tes-motivo').value.trim();
+    if (!contaId) { mostrarToast?.('Escolha a conta financeira.', 'aviso'); return; }
+    if (!valor || valor <= 0) { mostrarToast?.('Informe um valor válido maior que zero.', 'aviso'); return; }
+    if (motivo.length < 5) { mostrarToast?.('Informe um motivo com pelo menos 5 caracteres.', 'aviso'); return; }
+    btn.disabled = true;
+    try {
+      const { data, error } = await supabaseClient.rpc('registrar_ajuste_tesouraria_admin', {
+        p_conta_financeira_id: contaId,
+        p_tipo: tipo,
+        p_valor: valor,
+        p_motivo: motivo,
+        p_idempotency_key: `ui_aj_${Date.now()}`
+      });
+      if (error) throw error;
+      if (!data || !data.success) throw new Error(data?.error || 'Erro ao registrar ajuste.');
+      overlay.remove();
+      if (typeof mostrarToast === 'function') mostrarToast('Ajuste de tesouraria registrado com sucesso!', 'sucesso');
+      await carregarTesourariaAdmin();
+    } catch (err) {
+      btn.disabled = false;
+      if (typeof mostrarToast === 'function') mostrarToast(err.message || 'Erro ao registrar ajuste', 'erro');
+    }
+  });
 }
 
 window.mudarSubAbaTesouraria = mudarSubAbaTesouraria;

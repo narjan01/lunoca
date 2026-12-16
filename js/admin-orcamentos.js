@@ -11,6 +11,13 @@ var termoBuscaOrcamentoAtual = '';
 /**
  * Inicialização / Carregamento da Central de Orçamentos
  */
+var _debounceBuscaOrcamentoTimer = null;
+function buscarOrcamentosDebounced(termo) {
+  termoBuscaOrcamentoAtual = termo;
+  clearTimeout(_debounceBuscaOrcamentoTimer);
+  _debounceBuscaOrcamentoTimer = setTimeout(() => carregarOrcamentosAdmin(null, termo), 350);
+}
+
 async function carregarOrcamentosAdmin(statusFiltro = null, termoBusca = null) {
   const container = document.getElementById('orcamentos-lista-container');
   if (!container) return;
@@ -814,7 +821,7 @@ function renderizarEspelhoDocumento(orc, tipo) {
         </div>
 
         <div style="font-size:11px; color:#64748b; line-height:1.5; border-top:1px solid #e2e8f0; padding-top:10px;">
-          <strong>Lunoca Doceria Artesanal</strong> • Contato: (88) 99999-9999 • Juazeiro do Norte - CE<br>
+          <strong>Lunoca Doceria</strong> • WhatsApp: (83) 99636-4748 • R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB, 58069-623<br>
           Esta proposta foi gerada eletronicamente e possui validade operacional limitada.
         </div>
       </div>

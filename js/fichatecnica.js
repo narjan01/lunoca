@@ -35,7 +35,11 @@ async function carregarFichaTecnicaAdmin() {
       .select('*')
       .order('produto_nome');
 
-    if (!errCmvs && cmvs) {
+    if (errCmvs) {
+      console.error('[Ficha Técnica] Erro na view CMV:', errCmvs);
+      produtoCmvGlobal = [];
+      if (typeof mostrarToast === 'function') mostrarToast('CMV por produto indisponível: ' + errCmvs.message, 'erro', 5000);
+    } else if (cmvs) {
       produtoCmvGlobal = cmvs;
     }
 

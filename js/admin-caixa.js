@@ -12,6 +12,18 @@ let caixaSessaoAtual = null;
 let caixaHistorico = [];
 let caixaIsAdmin = false;
 
+const _caixaEmAndamento = new Set();
+async function comTravaCaixa(chave, btnId, fn) {
+  if (_caixaEmAndamento.has(chave)) return;
+  _caixaEmAndamento.add(chave);
+  const btn = document.getElementById(btnId);
+  if (btn) btn.disabled = true;
+  try { await fn(); } finally {
+    _caixaEmAndamento.delete(chave);
+    if (btn) btn.disabled = false;
+  }
+}
+
 export async function carregarCaixaAdmin() {
   const container = document.getElementById('admin-tab-caixa');
   if (!container) return;
@@ -158,17 +170,17 @@ function vincularEventosCaixa() {
   document.getElementById('btn-cancelar-abrir-caixa')?.addEventListener('click', () => {
     document.getElementById('modal-abrir-caixa').style.display = 'none';
   });
-  document.getElementById('btn-confirmar-abrir-caixa')?.addEventListener('click', executarAberturaCaixa);
+  document.getElementById('btn-confirmar-abrir-caixa')?.addEventListener('click', () => comTravaCaixa('abrir', 'btn-confirmar-abrir-caixa', executarAberturaCaixa));
 
   document.getElementById('btn-cancelar-mov-caixa')?.addEventListener('click', () => {
     document.getElementById('modal-mov-caixa').style.display = 'none';
   });
-  document.getElementById('btn-confirmar-mov-caixa')?.addEventListener('click', executarMovimentacaoCaixa);
+  document.getElementById('btn-confirmar-mov-caixa')?.addEventListener('click', () => comTravaCaixa('mov', 'btn-confirmar-mov-caixa', executarMovimentacaoCaixa));
 
   document.getElementById('btn-cancelar-fechar-caixa')?.addEventListener('click', () => {
     document.getElementById('modal-fechar-caixa').style.display = 'none';
   });
-  document.getElementById('btn-confirmar-fechar-caixa')?.addEventListener('click', executarFechamentoCaixa);
+  document.getElementById('btn-confirmar-fechar-caixa')?.addEventListener('click', () => comTravaCaixa('fechar', 'btn-confirmar-fechar-caixa', executarFechamentoCaixa));
 }
 
 export async function atualizarPainelCaixa() {
