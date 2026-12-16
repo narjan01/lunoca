@@ -224,7 +224,7 @@ async function abrirModalNovoOrcamento(orcamentoId = null) {
   if (dataInput && !orcamentoId) {
     const amanha = new Date();
     amanha.setDate(amanha.getDate() + 1);
-    dataInput.value = amanha.toISOString().slice(0, 10);
+    dataInput.value = amanha.toLocaleDateString('en-CA');
   }
 
   // Limpa lista de itens dinâmicos
@@ -262,8 +262,8 @@ function adicionarLinhaItemOrcamento(itemData = null) {
 
   // Monta opções de produtos do catálogo
   let optionsProdutos = '<option value="">Selecione o produto...</option>';
-  if (Array.isArray(produtosGlobal)) {
-    produtosGlobal.filter(p => p.ativo).forEach(p => {
+  if (Array.isArray(produtos)) {
+    produtos.filter(p => p.ativo !== false).forEach(p => {
       const selected = (itemData && String(itemData.produto_id) === String(p.id)) ? 'selected' : '';
       optionsProdutos += `<option value="${p.id}" data-preco="${p.preco}" ${selected}>${escapeHtml(p.nome)} (R$ ${Number(p.preco).toFixed(2)})</option>`;
     });
@@ -277,10 +277,10 @@ function adicionarLinhaItemOrcamento(itemData = null) {
       <input type="text" class="orc-item-obs" placeholder="Observações de sabor / personalização..." value="${escapeHtml(itemData?.observacoes || '')}" style="width:100%; margin-top:6px; padding:6px 8px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;">
     </div>
     <div>
-      <input type="number" class="orc-item-qtd" min="1" value="${itemData?.quantidade || 1}" oninput="recalcularTotaisOrcamentoForm()" required style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
+      <input type="number" inputmode="decimal" class="orc-item-qtd" min="1" value="${itemData?.quantidade || 1}" oninput="recalcularTotaisOrcamentoForm()" required style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
     </div>
     <div>
-      <input type="number" step="0.01" class="orc-item-preco" value="${itemData?.preco_unitario_snapshot || 0.00}" oninput="recalcularTotaisOrcamentoForm()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;" readonly>
+      <input type="number" inputmode="decimal" step="0.01" class="orc-item-preco" value="${itemData?.preco_unitario_snapshot || 0.00}" oninput="recalcularTotaisOrcamentoForm()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;" readonly>
     </div>
     <div>
       <input type="text" class="orc-item-subtotal" value="R$ 0,00" readonly style="width:100%; padding:8px; border-radius:6px; border:1px solid #e2e8f0; font-size:13px; font-weight:700; background:#f1f5f9; box-sizing:border-box;">
@@ -872,8 +872,8 @@ function formatarMoedaReal(valor) {
 }
 
 function encontrarNomeProduto(prodId) {
-  if (Array.isArray(produtosGlobal)) {
-    const p = produtosGlobal.find(x => String(x.id) === String(prodId));
+  if (Array.isArray(produtos)) {
+    const p = produtos.find(x => String(x.id) === String(prodId));
     if (p) return p.nome;
   }
   return `Produto #${prodId}`;

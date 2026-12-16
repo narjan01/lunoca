@@ -78,9 +78,24 @@ function configurarAcessoAdminPorNivel() {
     }
 }
 
+function envolverTabelasAdmin() {
+    document.querySelectorAll('.admin-tab.active table').forEach(function(table) {
+        if (table.closest('#admin-tab-calendario')) return;
+        var pai = table.parentElement;
+        if (!pai || pai.classList.contains('admin-table-scroll')) return;
+        var estilo = window.getComputedStyle(pai);
+        if (estilo.overflowX === 'auto' || estilo.overflowX === 'scroll') return;
+        var wrap = document.createElement('div');
+        wrap.className = 'admin-table-scroll';
+        wrap.style.cssText = 'overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;';
+        pai.insertBefore(wrap, table);
+        wrap.appendChild(table);
+    });
+}
+
 function mudarTabAdmin(tab) {
     // Bloqueio de segurança no frontend para Operadores
-    const abasPermitidasOperador = ['hoje', 'dashboard', 'producao', 'kds', 'logistica', 'retirada', 'pedidos', 'orcamentos', 'calendario', 'produtos', 'estoque', 'fichatecnica', 'compras', 'crm', 'fidelidade', 'alertas', 'equipe'];
+    const abasPermitidasOperador = ['hoje', 'dashboard', 'producao', 'kds', 'logistica', 'retirada', 'pdv', 'caixa', 'pedidos', 'orcamentos', 'calendario', 'produtos', 'estoque', 'fichatecnica', 'compras', 'crm', 'fidelidade', 'alertas', 'equipe'];
     if (usuarioAtual && usuarioAtual.nivel === 'operador' && !abasPermitidasOperador.includes(tab)) {
         mostrarToast('Acesso restrito ao Administrador.', 'aviso', 3000);
         return;
@@ -91,7 +106,7 @@ function mudarTabAdmin(tab) {
     
     const targetBtn = document.getElementById('tab-btn-' + tab);
     const targetTab = document.getElementById('admin-tab-' + tab);
-    if (targetBtn) targetBtn.classList.add('active');
+    if (targetBtn) { targetBtn.classList.add('active'); targetBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }
     if (targetTab) targetTab.classList.add('active');
     
     if(tab === 'hoje' && typeof carregarDashboardHoje === 'function') carregarDashboardHoje();
@@ -126,6 +141,8 @@ function mudarTabAdmin(tab) {
     if(tab === 'alertas' && typeof carregarAlertasAdmin === 'function') carregarAlertasAdmin();
     if(tab === 'equipe' && typeof carregarEquipeAdmin === 'function') carregarEquipeAdmin();
 
+    // Tabelas largas rolam dentro do card, sem estourar a página no mobile
+    [300, 900, 2000].forEach(function(ms) { setTimeout(envolverTabelasAdmin, ms); });
     // Atualiza contadores dos badges dinâmicos ao alternar abas
     atualizarBadgesMenuAdmin();
 }
@@ -1026,7 +1043,7 @@ function renderizarTelaWhatsAppAdmin() {
             <div id="wa-campos-api">
                 <div class="form-group">
                     <label id="lbl-wa-url" for="wa-instancia-url">URL Base da Evolution API</label>
-                    <input type="text" id="wa-instancia-url" placeholder="https://lunoca-whatsapp.onrender.com" style="font-family: monospace; font-size: 13px;">
+                    <input type="text" id="wa-instancia-url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://lunoca-whatsapp.onrender.com" style="font-family: monospace; font-size: 13px;">
                     <span style="font-size: 11px; color: #666;" id="help-wa-url">Deixe vazio para usar o servidor padrão da Lunoca. A chave de API fica no servidor (Cloudflare), não aqui.</span>
                 </div>
                 <div class="row-2" id="wa-row-evolution-extra">
@@ -1034,11 +1051,11 @@ function renderizarTelaWhatsAppAdmin() {
                         <label for="wa-instancia-nome">Nome da Instância</label>
                         <input type="text" id="wa-instancia-nome" placeholder="lunoca-whatsapp" style="font-family: monospace; font-size: 13px;">
                     </div>
-                    <div class="form-group">
-                        <label for="wa-numero-loja">WhatsApp da Loja (com DDD)</label>
-                        <input type="text" id="wa-numero-loja" placeholder="(83) 99636-4748" maxlength="15" inputmode="tel">
-                    </div>
                 </div>
+            </div>
+            <div class="form-group">
+                <label for="wa-numero-loja">WhatsApp da Loja (com DDD)</label>
+                <input type="text" id="wa-numero-loja" placeholder="(83) 99636-4748" maxlength="15" inputmode="tel" autocomplete="tel">
             </div>
             <div class="form-group" style="margin-top:10px; margin-bottom:15px;">
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600;">

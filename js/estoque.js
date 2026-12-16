@@ -223,7 +223,8 @@ async function ajustarEstoqueRapido(produtoId, delta) {
     if (errRpc) throw errRpc;
     if (resRpc && !resRpc.success) throw new Error(resRpc.error || 'Falha ao ajustar estoque');
 
-    p.estoque_qtd = resRpc.estoque_qtd_novo;
+    await supabaseClient.from('produtos').update({ estoque_minimo: novoMinimo, controlar_estoque: controlar }).eq('id', p.id);
+    p.estoque_qtd = resRpc.estoque_qtd_novo; p.estoque_minimo = novoMinimo; p.controlar_estoque = controlar;
     if (displayEl) displayEl.innerText = resRpc.estoque_qtd_novo;
     atualizarCardsResumoEstoque(produtos);
     carregarMovimentacoesEstoque();
@@ -290,6 +291,8 @@ async function salvarAjusteEstoqueModal() {
   const motivo = document.getElementById('ajuste-prod-motivo').value.trim() || 'Ajuste de inventário';
 
   const delta = novaQtd - qtdAntiga;
+  if (tipoMov === 'entrada' && delta < 0) { alert('Entrada não pode reduzir o saldo. Use Saída ou Contagem.'); if (btn) btn.innerHTML = txtOriginal; return; }
+  if (tipoMov === 'saida' && delta > 0) { alert('Saída não pode aumentar o saldo. Use Entrada ou Contagem.'); if (btn) btn.innerHTML = txtOriginal; return; }
 
   try {
     const rpcTipo = tipoMov === 'ajuste' ? 'contagem' : tipoMov;
@@ -307,7 +310,8 @@ async function salvarAjusteEstoqueModal() {
     if (errRpc) throw errRpc;
     if (resRpc && !resRpc.success) throw new Error(resRpc.error || 'Falha ao ajustar estoque');
 
-    p.estoque_qtd = resRpc.estoque_qtd_novo;
+    await supabaseClient.from('produtos').update({ estoque_minimo: novoMinimo, controlar_estoque: controlar }).eq('id', p.id);
+    p.estoque_qtd = resRpc.estoque_qtd_novo; p.estoque_minimo = novoMinimo; p.controlar_estoque = controlar;
 
     fecharModalAjusteEstoque();
     atualizarCardsResumoEstoque(produtos);

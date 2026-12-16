@@ -288,7 +288,7 @@ function renderizarSimuladorPreco(container) {
         </div>
         <div>
           <label style="display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:4px;">Margem Alvo Desejada (%):</label>
-          <input type="number" id="simulador-margem-alvo" value="40" step="1" min="0" max="95" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+          <input type="number" inputmode="decimal" id="simulador-margem-alvo" value="40" step="1" min="0" max="95" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
         </div>
       </div>
 
@@ -467,7 +467,7 @@ async function abrirModalAuditoriaCustoPedido(pedidoId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'modal-auditoria-custo-pedido';
-    modal.className = 'modal-backdrop';
+    modal.className = 'modal-overlay';
     modal.innerHTML = `
       <div class="modal-content" style="max-width:700px; padding:24px; border-radius:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">

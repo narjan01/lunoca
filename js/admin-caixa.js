@@ -70,7 +70,7 @@ export async function carregarCaixaAdmin() {
         </p>
         <div style="margin-bottom:1rem;">
           <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:0.25rem;">Fundo de Troco Inicial (R$)</label>
-          <input type="number" id="input-abrir-fundo-troco" step="0.01" min="0" placeholder="0,00" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.1rem; font-weight:700; box-sizing:border-box;">
+          <input type="number" inputmode="decimal" id="input-abrir-fundo-troco" step="0.01" min="0" placeholder="0,00" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.1rem; font-weight:700; box-sizing:border-box;">
         </div>
         <div style="margin-bottom:1rem;">
           <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:0.25rem;">Identificação do Terminal</label>
@@ -99,7 +99,7 @@ export async function carregarCaixaAdmin() {
         <input type="hidden" id="input-mov-tipo" value="SUPRIMENTO">
         <div style="margin-bottom:1rem;">
           <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:0.25rem;">Valor (R$)</label>
-          <input type="number" id="input-mov-valor" step="0.01" min="0.01" placeholder="0,00" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.1rem; font-weight:700; box-sizing:border-box;">
+          <input type="number" inputmode="decimal" id="input-mov-valor" step="0.01" min="0.01" placeholder="0,00" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.1rem; font-weight:700; box-sizing:border-box;">
         </div>
         <div style="margin-bottom:1.5rem;">
           <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:0.25rem;">Motivo / Justificativa (Obrigatório)</label>
@@ -126,7 +126,7 @@ export async function carregarCaixaAdmin() {
         </div>
         <div style="margin-bottom:1rem;">
           <label style="display:block; font-size:0.9rem; font-weight:700; color:#1e293b; margin-bottom:0.25rem;">Valor Total Contado em Dinheiro (R$)</label>
-          <input type="number" id="input-fechar-valor-contado" step="0.01" min="0" placeholder="0,00" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.25rem; font-weight:700; color:#0f172a; box-sizing:border-box;">
+          <input type="number" inputmode="decimal" id="input-fechar-valor-contado" step="0.01" min="0" placeholder="0,00" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid #cbd5e1; font-size:1.25rem; font-weight:700; color:#0f172a; box-sizing:border-box;">
         </div>
         <div id="container-fechar-justificativa" style="margin-bottom:1rem;">
           <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:0.25rem;">Justificativa de Divergência (se houver quebra/sobra)</label>
@@ -251,7 +251,7 @@ export async function atualizarPainelCaixa() {
       `;
 
       document.getElementById('btn-caixa-suprimento')?.addEventListener('click', () => abrirModalMovimentacao('SUPRIMENTO'));
-      document.getElementById('btn-caixa-sangria')?.addEventListener('click', abrirModalMovimentacao('SANGRIA'));
+      document.getElementById('btn-caixa-sangria')?.addEventListener('click', () => abrirModalMovimentacao('SANGRIA'));
       document.getElementById('btn-caixa-fechar')?.addEventListener('click', abrirModalFechamento);
     }
   } catch (err) {

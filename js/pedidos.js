@@ -569,7 +569,13 @@ function mudarMes(delta) {
     renderizarCalendario();
 }
 
-function renderizarCalendario() {
+async function renderizarCalendario() {
+    if (!pedidosGlobal || pedidosGlobal.length === 0) {
+        try {
+            const { data, error } = await supabaseClient.from('pedidos').select('*').order('data_entrega', { ascending: true }).limit(500);
+            if (!error && Array.isArray(data)) pedidosGlobal = data;
+        } catch (e) { console.warn('Calendário: falha ao buscar pedidos', e); }
+    }
     if (!pedidosGlobal) pedidosGlobal = [];
     let ano = dataCalendario.getFullYear();
     let mes = dataCalendario.getMonth();
@@ -590,9 +596,9 @@ function renderizarCalendario() {
                 html += '<td></td>';
             } else {
                 let dataFormatada = ano + "-" + String(mes+1).padStart(2,'0') + "-" + String(diaAtual).padStart(2,'0');
-                let pedidosDoDia = pedidosGlobal.filter(function(p) { return p.data_entrega === dataFormatada; });
+                let pedidosDoDia = pedidosGlobal.filter(function(p) { return p.data_entrega === dataFormatada && p.status_comercial !== 'cancelado' && p.status !== 'Cancelado'; });
                 let classe = pedidosDoDia.length > 0 ? 'has-order' : '';
-                html += '<td class="' + classe + '" onclick="mostrarPedidosDia(\'' + dataFormatada + '\')">' + diaAtual + (pedidosDoDia.length > 0 ? '<br><i class="fa-solid fa-gift" style="font-size:10px;"></i>' : '') + '</td>';
+                html += '<td class="' + classe + '" onclick="mostrarPedidosDia(\'' + dataFormatada + '\')">' + diaAtual + (pedidosDoDia.length > 0 ? '<br><i class="fa-solid fa-gift" style="font-size:10px;"></i> ' + pedidosDoDia.length : '') + '</td>';
                 diaAtual++;
             }
         }

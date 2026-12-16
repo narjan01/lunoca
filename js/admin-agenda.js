@@ -28,7 +28,7 @@ async function carregarProducaoAdmin(dataForcada = null, modalidadeForcada = nul
   const inputData = document.getElementById('producao-filtro-data');
   const selectModalidade = document.getElementById('producao-filtro-modalidade');
 
-  const hojeStr = new Date().toISOString().split('T')[0];
+  const hojeStr = new Date().toLocaleDateString('en-CA');
   const data = dataForcada || (inputData && inputData.value ? inputData.value : hojeStr);
   const modalidade = modalidadeForcada !== null ? modalidadeForcada : (selectModalidade ? selectModalidade.value : null);
 
