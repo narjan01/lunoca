@@ -851,14 +851,18 @@ function renderizarProdutosAdmin() {
       }
     }
 
+    const miniaturaUrl = p.img ? escapeHTML(p.img) : 'img/logo.jpg';
     html += `
       <div class="user-list-item" style="display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:8px;">
-        <div>
-          <strong style="color:var(--text-dark);">${escapeHTML(p.nome)}</strong>
-          ${kdsBadge}
-          ${cmvInfo}
-          <br>
-          <span style="font-size:13px; color:var(--primary); font-weight:600;">R$ ${parseFloat(p.preco).toFixed(2).replace('.', ',')}</span>
+        <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 220px;">
+          <img src="${miniaturaUrl}" alt="${escapeHTML(p.nome)}" loading="lazy" width="52" height="52" onerror="this.onerror=null;this.src='img/logo.jpg';" style="width:52px; height:52px; flex:0 0 52px; object-fit:cover; border-radius:12px; border:1px solid #f1f5f9; background:#fff;">
+          <div style="min-width:0;">
+            <strong style="color:var(--text-dark);">${escapeHTML(p.nome)}</strong>
+            ${kdsBadge}
+            ${cmvInfo}
+            <br>
+            <span style="font-size:13px; color:var(--primary); font-weight:600;">R$ ${parseFloat(p.preco).toFixed(2).replace('.', ',')}</span>
+          </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${btnRotaHtml}
