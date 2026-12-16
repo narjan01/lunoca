@@ -690,7 +690,7 @@ function crmCriarEncomendaRapida(clienteId) {
     // Pré-preenche os campos
     setTimeout(() => {
       const nomeInput = document.getElementById('nova-enc-cliente-nome');
-      const telInput = document.getElementById('nova-enc-cliente-tel');
+      const telInput = document.getElementById('nova-enc-cliente-telefone');
       const emailInput = document.getElementById('nova-enc-cliente-email');
       const clienteIdHidden = document.getElementById('nova-enc-cliente-id');
       if (nomeInput) nomeInput.value = c.nome || '';

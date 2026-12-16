@@ -113,19 +113,19 @@ async function carregarAlertasAdmin() {
           <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
             Aviso de Validade FEFO (dias de antecedência):
           </label>
-          <input type="number" id="cfg-dias-validade" min="1" max="90" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
+          <input type="number" inputmode="decimal" id="cfg-dias-validade" min="1" max="90" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
         </div>
         <div style="margin-bottom: 1rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
             Margem de Contribuição Mínima de Segurança (%):
           </label>
-          <input type="number" id="cfg-margem-minima" min="0" max="100" step="0.5" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
+          <input type="number" inputmode="decimal" id="cfg-margem-minima" min="0" max="100" step="0.5" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
         </div>
         <div style="margin-bottom: 1.5rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">
             Antecedência de Aviso de Atraso de Pedidos (minutos):
           </label>
-          <input type="number" id="cfg-antecedencia-atraso" min="15" max="1440" step="15" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
+          <input type="number" inputmode="decimal" id="cfg-antecedencia-atraso" min="15" max="1440" step="15" style="width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
         </div>
         <button id="btn-salvar-config-alertas" class="btn btn-primary" style="padding: 0.6rem 1.2rem; background: #6b2d5c; color: #fff; border: none; border-radius: 6px; cursor: pointer;">
           Salvar Configurações
@@ -198,7 +198,7 @@ async function recarregarAlertas() {
   container.innerHTML = '<p style="color: #666;">Sincronizando e atualizando alertas...</p>';
 
   try {
-    const res = await window.supabase.rpc('obter_alertas_operacionais_admin', {});
+    const res = await window.supabaseClient.rpc('obter_alertas_operacionais_admin', {});
     if (!res.data || !res.data.success) {
       container.innerHTML = `<p style="color: #dc3545;">Erro ao obter alertas: ${res.error?.message || res.data?.error || 'Falha na requisição'}</p>`;
       return;
@@ -292,7 +292,7 @@ function renderizarListaAlertas() {
       const motivo = prompt('Observação do reconhecimento (opcional):', 'Ciente do alerta operacional');
       if (motivo === null) return;
       try {
-        const res = await window.supabase.rpc('reconhecer_alerta_operacional', {
+        const res = await window.supabaseClient.rpc('reconhecer_alerta_operacional', {
           p_alerta_id: Number(alertaId),
           p_motivo: motivo || 'Ciente do alerta'
         });
@@ -314,7 +314,7 @@ async function executarHealthcheckUI() {
   container.innerHTML = '<p style="color: #666;">Executando diagnóstico global do sistema...</p>';
 
   try {
-    const res = await window.supabase.rpc('executar_healthcheck_global_admin', {});
+    const res = await window.supabaseClient.rpc('executar_healthcheck_global_admin', {});
     if (!res.data || !res.data.success) {
       container.innerHTML = `<p style="color: #dc3545;">Erro ao executar health-check: ${res.error?.message || res.data?.error}</p>`;
       return;
@@ -364,7 +364,7 @@ async function carregarAuditoriaUI() {
   container.innerHTML = '<p style="color: #666;">Carregando trilha de auditoria...</p>';
 
   try {
-    const res = await window.supabase.rpc('listar_auditoria_operacional_admin', { p_limite: 30, p_offset: 0 });
+    const res = await window.supabaseClient.rpc('listar_auditoria_operacional_admin', { p_limite: 30, p_offset: 0 });
     if (!res.data || !res.data.success) {
       container.innerHTML = `<p style="color: #dc3545;">Erro ao obter auditoria: ${res.error?.message || res.data?.error}</p>`;
       return;
@@ -422,7 +422,7 @@ async function salvarConfiguracoesUI() {
   const atraso = elAtraso ? parseInt(elAtraso.value, 10) : 120;
 
   try {
-    const res = await window.supabase.rpc('salvar_configuracoes_alertas_admin', {
+    const res = await window.supabaseClient.rpc('salvar_configuracoes_alertas_admin', {
       p_dias_aviso_validade: dias,
       p_margem_minima_alvo: margem,
       p_antecedencia_atraso_minutos: atraso
@@ -448,7 +448,7 @@ function renderizarVisaoOperador(container) {
     <div id="operador-alertas-lista">Carregando alertas...</div>
   `;
 
-  window.supabase.rpc('obter_alertas_operacionais_operador', {}).then((res) => {
+  window.supabaseClient.rpc('obter_alertas_operacionais_operador', {}).then((res) => {
     const lista = document.getElementById('operador-alertas-lista');
     if (!lista) return;
 

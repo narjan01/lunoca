@@ -384,7 +384,7 @@ function renderizarCamposPersonalizacaoCliente(campos) {
       html += `
         <div>
           <label style="font-size:12px; font-weight:600; color:#334155; display:block; margin-bottom:3px;">${labelEsc} ${obgMarker}</label>
-          <input type="number" id="pz-input-${c.codigo}" placeholder="${placeholderEsc}" style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+          <input type="number" inputmode="decimal" id="pz-input-${c.codigo}" placeholder="${placeholderEsc}" style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px;">
           ${ajudaEsc}
         </div>
       `;

@@ -15,7 +15,7 @@ export async function carregarRetiradaAdmin() {
   const container = document.getElementById('admin-tab-retirada');
   if (!container) return;
 
-  const hojeIso = new Date().toISOString().slice(0, 10);
+  const hojeIso = new Date().toLocaleDateString('en-CA');
 
   container.innerHTML = `
     <div class="retirada-admin-header" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
@@ -128,7 +128,7 @@ function configurarEventosRetirada() {
   const btnVerHoje = document.getElementById('btn-retirada-ver-hoje');
   if (btnVerHoje) {
     btnVerHoje.addEventListener('click', () => {
-      retiradaDataAtual = new Date().toISOString().slice(0, 10);
+      retiradaDataAtual = new Date().toLocaleDateString('en-CA');
       const dtInput = document.getElementById('filtro-retirada-data');
       if (dtInput) dtInput.value = retiradaDataAtual;
       carregarRetiradaAdmin();

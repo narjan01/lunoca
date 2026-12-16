@@ -109,7 +109,7 @@ export async function carregarPdvAdmin() {
           <div style="background: #fdf6ec; border: 1px solid #faeccb; border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem;">
             <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.35rem;">
               <label style="font-size: 0.8rem; font-weight: 600; color: #b45309; min-width: 90px;">Desconto R$:</label>
-              <input type="number" id="pdv-input-desconto" step="0.01" min="0" value="0.00" style="width: 80px; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem;">
+              <input type="number" inputmode="decimal" id="pdv-input-desconto" step="0.01" min="0" value="0.00" style="width: 80px; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem;">
               <span id="pdv-desconto-percentual-aviso" style="font-size: 0.75rem; color: #78350f;">(máx 10% operador)</span>
             </div>
             <div id="pdv-motivo-desconto-container" style="display: none;">
@@ -135,7 +135,7 @@ export async function carregarPdvAdmin() {
             <div id="pdv-dinheiro-troco-container" style="display: none; margin-top: 0.5rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.5rem;">
               <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: space-between;">
                 <span style="font-size: 0.8rem; color: #166534;">Valor Entregue:</span>
-                <input type="number" id="pdv-dinheiro-recebido" step="0.50" min="0" placeholder="0.00" style="width: 80px; padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid #86efac; font-size: 0.85rem;">
+                <input type="number" inputmode="decimal" id="pdv-dinheiro-recebido" step="0.50" min="0" placeholder="0.00" style="width: 80px; padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid #86efac; font-size: 0.85rem;">
                 <span style="font-size: 0.8rem; font-weight: 700; color: #15803d;" id="pdv-dinheiro-troco-texto">Troco: R$ 0,00</span>
               </div>
             </div>
@@ -251,6 +251,7 @@ function vincularEventosPdv() {
     };
   }
 
+  renderizarCarrinhoPdv(); // restaura carrinho ao voltar para a aba
   if (inputDesc) {
     inputDesc.oninput = () => {
       const valor = parseFloat(inputDesc.value) || 0;

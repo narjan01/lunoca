@@ -18,7 +18,7 @@
 
 var estadoLogisticaAdmin = {
   subAbaAtual: 'expedicao',
-  dataReferencia: new Date().toISOString().slice(0, 10),
+  dataReferencia: new Date().toLocaleDateString('en-CA'),
   painel: null
 };
 
@@ -471,7 +471,7 @@ async function notificarWhatsAppLogisticaAdmin(pedidoId, tipoTemplate) {
       pedidoId: Number(pedidoId)
     });
   } else if (typeof mostrarToast === 'function') {
-    mostrarToast('Módulo canônico de comunicação WhatsApp (Frente B) não carregado.', 'erro');
+    if (typeof mudarTabAdmin === 'function') mudarTabAdmin('whatsapp'); else mostrarToast('Abra a aba WhatsApp para notificar o cliente.', 'aviso');
   }
 }
 

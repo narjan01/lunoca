@@ -11,7 +11,7 @@ let equipeFuncoesCache = [];
 let equipeEscalasCache = [];
 let equipeCapacidadeCache = null;
 let equipeSubTabAtual = 'capacidade';
-let equipeDataFiltro = new Date().toISOString().slice(0, 10);
+let equipeDataFiltro = new Date().toLocaleDateString('en-CA');
 
 export async function carregarEquipeAdmin() {
   const container = document.getElementById('admin-tab-equipe');
@@ -135,7 +135,7 @@ function trocarSubTabEquipe(tab) {
 
 async function carregarDadosIniciaisEquipe() {
   try {
-    const sb = window.supabase;
+    const sb = window.supabaseClient;
     if (!sb) return;
 
     // 1. Obter funções cadastradas
@@ -400,7 +400,7 @@ async function carregarTabelaEscalas() {
   const dataFim = document.getElementById('filtro-escala-data-fim')?.value || equipeDataFiltro;
 
   try {
-    const sb = window.supabase;
+    const sb = window.supabaseClient;
     const { data: res } = await sb.rpc('obter_escala_periodo', {
       p_data_inicio: dataIni,
       p_data_fim: dataFim
@@ -551,7 +551,7 @@ async function renderizarAusenciasEquipe(container) {
   `;
 
   try {
-    const sb = window.supabase;
+    const sb = window.supabaseClient;
     const { data: ausencias } = await sb.from('ausencias_equipe')
       .select('*, colaboradores(nome)')
       .order('data_inicio', { ascending: false })
@@ -624,7 +624,7 @@ async function renderizarVisaoOperadorEquipe(container) {
   `;
 
   try {
-    const sb = window.supabase;
+    const sb = window.supabaseClient;
     const { data: res } = await sb.rpc('obter_painel_capacidade_equipe', {
       p_data_inicio: equipeDataFiltro,
       p_data_fim: equipeDataFiltro
@@ -715,7 +715,7 @@ export function abrirModalNovoColaborador() {
     }
 
     try {
-      const sb = window.supabase;
+      const sb = window.supabaseClient;
       const { data: res, error } = await sb.rpc('salvar_colaborador_admin', {
         p_nome: nome.trim(),
         p_apelido: apelido ? apelido.trim() : null,
@@ -781,7 +781,7 @@ export function abrirModalNovaEscala() {
 
         <div style="margin-bottom: 1.5rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Intervalo Padrão (minutos)</label>
-          <input type="number" id="modal-escala-intervalo" value="60" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+          <input type="number" inputmode="decimal" id="modal-escala-intervalo" value="60" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
@@ -801,7 +801,7 @@ export function abrirModalNovaEscala() {
     const intervalo = document.getElementById('modal-escala-intervalo')?.value;
 
     try {
-      const sb = window.supabase;
+      const sb = window.supabaseClient;
       const { data: res, error } = await sb.rpc('salvar_escala_equipe_admin', {
         p_colaborador_id: Number(colabId),
         p_funcao_id: Number(funcaoId),
@@ -888,7 +888,7 @@ export function abrirModalNovaAusencia() {
     const motivo = document.getElementById('modal-ausencia-motivo')?.value;
 
     try {
-      const sb = window.supabase;
+      const sb = window.supabaseClient;
       const { data: res, error } = await sb.rpc('registrar_ausencia_equipe_admin', {
         p_colaborador_id: Number(colabId),
         p_tipo: tipo,
@@ -917,4 +917,6 @@ if (typeof window !== 'undefined') {
   window.abrirModalNovoColaborador = abrirModalNovoColaborador;
   window.abrirModalNovaEscala = abrirModalNovaEscala;
   window.abrirModalNovaAusencia = abrirModalNovaAusencia;
+  window.filtrarEscalasPorFuncao = function() { trocarSubTabEquipe('escalas'); };
+  window.abrirModalAtribuirFuncao = function() { abrirModalNovaEscala(); };
 }
