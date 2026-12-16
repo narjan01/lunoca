@@ -74,7 +74,7 @@
 
   <header>
     <div class="header-top">
-      <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; background: rgba(76,29,149,0.45); padding: 5px 11px; border-radius: 20px; font-weight: 600;">
+      <div class="header-status-badge" style="display: flex; align-items: center; gap: 6px; font-size: 11px; background: rgba(76,29,149,0.45); padding: 5px 11px; border-radius: 20px; font-weight: 600;">
         <span class="whatsapp-pulse-dot online" style="margin: 0; width: 8px; height: 8px;"></span> Encomendas
       </div> 
       <div class="header-logo" onclick="mostrarTela('menu-section')" style="cursor:pointer;" title="Início">
@@ -182,7 +182,7 @@
         <h2 style="font-size:18px; margin: 0; color: var(--text-dark); font-weight: 700;">
           <i class="fa-solid fa-heart" style="color:var(--primary); font-size: 15px;"></i> Cardápio de Delícias
         </h2>
-        <span id="store-items-count" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">--</span>
+        <span id="store-items-count" style="font-size: 12px; color: var(--text-muted); font-weight: 600;" aria-live="polite"></span>
       </div>
 
       <div id="produtos-lista" class="produtos-grid">
@@ -1063,7 +1063,7 @@
       <!-- Container Dinâmico de Personalização & Briefing (Frente 043) -->
       <div id="modal-personalizacao-container" style="display:none; background: #faf5f8; border: 1px solid #ebdcf7; border-radius: 16px; padding: 14px; margin-bottom: 15px; text-align: left;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
-          <span style="font-size: 13.5px; font-weight: 700; color: #6b2d5c;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary);"></i> Personalize seu Doce:</span>
+          <span style="font-size: 13.5px; font-weight: 700; color: #6b2d5c; display:inline-flex; align-items:center; gap:6px; text-align:left;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary);"></i> Personalize seu Doce:</span>
           <span style="font-size: 11px; color: #64748b;" id="modal-personalizacao-badge"></span>
         </div>
         <div id="modal-personalizacao-campos" style="display:flex; flex-direction:column; gap:12px;"></div>

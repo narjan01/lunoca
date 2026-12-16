@@ -355,7 +355,7 @@ function renderizarCamposPersonalizacaoCliente(campos) {
   let html = '';
 
   for (const c of campos) {
-    const labelLimpo = String(c.label || '').replace(/\s*\(\s*hex\s*:[^)]*\)/gi, '').replace(/\s+MODIFICADO\s*$/i, '').trim();
+    const labelLimpo = String(c.label || '').replace(/\s*\(\s*hex\s*:[^)]*\)/gi, '').replace(/\bMODIFICADO\b/gi, '').replace(/\s{2,}/g, ' ').trim();
     const labelEsc = escapeHTML(labelLimpo);
     const obgMarker = c.obrigatorio ? '<span style="color:#e11d48; margin-left:2px;">*</span>' : '';
     const placeholderEsc = c.placeholder ? escapeHTML(c.placeholder) : '';
