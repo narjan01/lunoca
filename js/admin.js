@@ -907,9 +907,9 @@ function getWhatsAppConfig() {
         }
     } catch (e) {}
     return {
-        provedor: 'direct', // 'direct', 'evolution', 'z-api', 'webhook'
+        provedor: 'evolution', // servidor Evolution da loja já existe; 'direct' é só 1-clique manual
         instanciaUrl: '',
-        instanciaNome: '',
+        instanciaNome: 'lunoca-whatsapp',
         apiKey: '',
         numeroLoja: '',
         disparoAutomatico: true
@@ -960,7 +960,141 @@ function alternarCamposProvedorWA() {
     }
 }
 
+
+// Fetch com timeout: o Render gratuito pode demorar no cold start, mas a tela
+// nunca pode ficar esperando para sempre (era um dos caminhos para o branco).
+async function fetchWhatsAppAdmin(url, options = {}, timeoutMs = 30000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } catch (err) {
+        if (err && err.name === 'AbortError') {
+            throw new Error('O servidor do WhatsApp demorou demais para responder (timeout). Ele pode estar acordando — tente de novo em alguns segundos.');
+        }
+        throw err;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function chamarApiWhatsAppAdmin(action, cfg, timeoutMs = 30000) {
+    const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
+    const token = session?.access_token || '';
+    const res = await fetchWhatsAppAdmin('/api/whatsapp/instance', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+            action,
+            instanciaUrl: cfg.instanciaUrl,
+            instanciaNome: cfg.instanciaNome || 'lunoca-whatsapp'
+        })
+    }, timeoutMs);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && !data.error) data.error = 'Erro HTTP ' + res.status + ' ao falar com o servidor do WhatsApp.';
+    return data;
+}
+
+// O admin standalone (admin.html) tem só a div vazia #whatsapp-admin-conteudo;
+// o formulário completo só existia no admin embutido do index.html, então a
+// aba abria em branco. Renderiza a tela aqui quando os campos não existem.
+function renderizarTelaWhatsAppAdmin() {
+    const container = document.getElementById('whatsapp-admin-conteudo');
+    if (!container || document.getElementById('wa-provedor')) return;
+    container.innerHTML = `
+        <div id="wa-status-conexao" style="margin-bottom:16px;">
+            <div style="padding:12px; background:#f0f9ff; color:#075985; border-radius:8px; font-size:13px; border:1px solid #bae6fd;">
+                <i class="fa-solid fa-spinner fa-spin"></i> Verificando a conexão do WhatsApp...
+            </div>
+        </div>
+        <div class="panel-card" style="flex-direction: column; align-items: stretch;">
+            <h4 style="margin-top:0; margin-bottom:15px; color: var(--text-dark);">
+                <i class="fa-solid fa-tower-broadcast" style="color:var(--primary);"></i> Configuração do Gateway WhatsApp
+            </h4>
+            <div class="form-group">
+                <label for="wa-provedor">Tipo de Conexão / Provedor</label>
+                <select id="wa-provedor" onchange="alternarCamposProvedorWA()">
+                    <option value="direct">WhatsApp Web Direto (1-Clique nativo sem custos de API)</option>
+                    <option value="evolution" selected>Evolution API (Recomendado)</option>
+                    <option value="z-api">Z-API (Gateway Brasileiro)</option>
+                    <option value="webhook">Webhook Personalizado (n8n, Make, etc.)</option>
+                </select>
+            </div>
+            <div id="wa-campos-api">
+                <div class="form-group">
+                    <label id="lbl-wa-url" for="wa-instancia-url">URL Base da Evolution API</label>
+                    <input type="text" id="wa-instancia-url" placeholder="https://lunoca-whatsapp.onrender.com" style="font-family: monospace; font-size: 13px;">
+                    <span style="font-size: 11px; color: #666;" id="help-wa-url">Deixe vazio para usar o servidor padrão da Lunoca. A chave de API fica no servidor (Cloudflare), não aqui.</span>
+                </div>
+                <div class="row-2" id="wa-row-evolution-extra">
+                    <div class="form-group">
+                        <label for="wa-instancia-nome">Nome da Instância</label>
+                        <input type="text" id="wa-instancia-nome" placeholder="lunoca-whatsapp" style="font-family: monospace; font-size: 13px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="wa-numero-loja">WhatsApp da Loja (com DDD)</label>
+                        <input type="text" id="wa-numero-loja" placeholder="(83) 99636-4748" maxlength="15" inputmode="tel">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:10px; margin-bottom:15px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600;">
+                    <input type="checkbox" id="wa-disparo-automatico" checked style="width:18px; height:18px; accent-color:#25d366;">
+                    Disparar mensagem automaticamente ao alterar status do pedido
+                </label>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" onclick="salvarConfigWhatsAppAdmin()" style="flex:2; min-width:150px; background:#16a34a;"><i class="fa-solid fa-floppy-disk"></i> Salvar Conexão</button>
+                <button type="button" onclick="conectarEvolutionQrCodeAdmin()" id="btn-conectar-evolution-qr" class="btn-primary" style="flex:2; min-width:170px; background:#2563eb; border-color:#2563eb;"><i class="fa-solid fa-qrcode"></i> Gerar QR Code na Tela</button>
+                <button type="button" onclick="testarConexaoWhatsApp()" class="btn-outline" style="flex:1; min-width:120px;"><i class="fa-solid fa-paper-plane"></i> Testar Envio</button>
+            </div>
+            <div id="wa-qrcode-box" style="display:none; margin-top:16px; padding:18px; border-radius:16px; background:#ffffff; border:2px dashed #2563eb; text-align:center;">
+                <div id="wa-qrcode-conteudo"></div>
+            </div>
+            <div id="wa-status-teste" style="margin-top:15px;"></div>
+        </div>`;
+}
+
+async function verificarStatusWhatsAppAdmin() {
+    const box = document.getElementById('wa-status-conexao');
+    if (!box) return;
+    const cfg = getWhatsAppConfig();
+    if (cfg.provedor && cfg.provedor !== 'evolution') {
+        box.innerHTML = '<div style="padding:12px; background:#fffbeb; color:#92400e; border-radius:8px; font-size:13px; border:1px solid #fde68a;"><i class="fa-solid fa-circle-info"></i> Provedor atual: <strong>' + escapeHTML(cfg.provedor) + '</strong>. O status automático abaixo vale para a Evolution API.</div>';
+        return;
+    }
+    box.innerHTML = '<div style="padding:12px; background:#f0f9ff; color:#075985; border-radius:8px; font-size:13px; border:1px solid #bae6fd;"><i class="fa-solid fa-spinner fa-spin"></i> Verificando a conexão do WhatsApp...</div>';
+    try {
+        const data = await chamarApiWhatsAppAdmin('status', cfg);
+        const nome = escapeHTML(cfg.instanciaNome || 'lunoca-whatsapp');
+        if (data.connected || data.state === 'open') {
+            box.innerHTML = '<div style="padding:12px; background:#ecfdf5; color:#065f46; border-radius:8px; font-size:13px; border:1px solid #a7f3d0;"><i class="fa-solid fa-circle-check"></i> <strong>WhatsApp conectado!</strong> A instância <strong>' + nome + '</strong> está ativa e pronta para enviar mensagens automáticas.</div>';
+        } else if (data.state === 'not_found' || data.exists === false) {
+            box.innerHTML = `<div style="padding:12px; background:#fffbeb; color:#92400e; border-radius:8px; font-size:13px; border:1px solid #fde68a; line-height:1.55;">
+                <i class="fa-solid fa-triangle-exclamation"></i> <strong>Instância "${nome}" ainda não existe no servidor</strong> (o banco foi recriado, então a conexão antiga se perdeu).<br>
+                Toque em <strong>"Gerar QR Code na Tela"</strong> abaixo para criar a instância e escanear o QR com o WhatsApp da loja.
+            </div>`;
+        } else if (data.error) {
+            throw new Error(data.error);
+        } else {
+            box.innerHTML = `<div style="padding:12px; background:#fffbeb; color:#92400e; border-radius:8px; font-size:13px; border:1px solid #fde68a; line-height:1.55;">
+                <i class="fa-solid fa-circle-info"></i> <strong>WhatsApp desconectado</strong> (estado: ${escapeHTML(data.state || 'close')}).<br>
+                Toque em <strong>"Gerar QR Code na Tela"</strong> abaixo para reconectar.
+            </div>`;
+        }
+    } catch (err) {
+        box.innerHTML = `<div style="padding:12px; background:#fff1f2; color:#991b1b; border-radius:8px; font-size:13px; border:1px solid #fecdd3; line-height:1.55;">
+            <i class="fa-solid fa-circle-exclamation"></i> <strong>Não foi possível verificar a conexão:</strong> ${escapeHTML(err.message)}<br>
+            <button type="button" class="btn-outline" onclick="verificarStatusWhatsAppAdmin()" style="margin-top:8px; padding:6px 12px; font-size:12px;"><i class="fa-solid fa-rotate-right"></i> Tentar de novo</button>
+        </div>`;
+    }
+}
+
 function carregarConfigWhatsAppAdmin() {
+    renderizarTelaWhatsAppAdmin();
     const cfg = getWhatsAppConfig();
     const tpls = getWhatsAppTemplates();
 
@@ -992,9 +1126,10 @@ function carregarConfigWhatsAppAdmin() {
     if (tplCanc) tplCanc.value = tpls.cancelado || TEMPLATES_PADRAO_WA.cancelado;
 
     alternarCamposProvedorWA();
+    verificarStatusWhatsAppAdmin();
 }
 
-function salvarConfigWhatsAppAdmin() {
+function salvarConfigWhatsAppAdmin(silencioso = false) {
     const prov = document.getElementById('wa-provedor')?.value || 'direct';
     const url = (document.getElementById('wa-instancia-url')?.value || '').trim();
     const nome = (document.getElementById('wa-instancia-nome')?.value || '').trim();
@@ -1012,7 +1147,7 @@ function salvarConfigWhatsAppAdmin() {
 
     try {
         localStorage.setItem(WHATSAPP_STORAGE_KEY, JSON.stringify(novaCfg));
-        alert('Configurações do WhatsApp salvas com sucesso!');
+        if (!silencioso) alert('Configurações do WhatsApp salvas com sucesso!');
         alternarCamposProvedorWA();
     } catch (e) {
         alert('Erro ao salvar configurações do WhatsApp: ' + e.message);
@@ -1075,7 +1210,7 @@ async function testarConexaoWhatsApp() {
         const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
         const token = session?.access_token || '';
 
-        const res = await fetch('/api/whatsapp/send', {
+        const res = await fetchWhatsAppAdmin('/api/whatsapp/send', {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
@@ -1142,7 +1277,7 @@ function pararPollingEvolutionQrCode() {
 }
 
 async function conectarEvolutionQrCodeAdmin() {
-    salvarConfigWhatsAppAdmin();
+    salvarConfigWhatsAppAdmin(true);
     const cfg = getWhatsAppConfig();
     const box = document.getElementById('wa-qrcode-box');
     const conteudo = document.getElementById('wa-qrcode-conteudo');
@@ -1170,7 +1305,7 @@ async function conectarEvolutionQrCodeAdmin() {
         const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
         const token = session?.access_token || '';
 
-        const res = await fetch('/api/whatsapp/instance', {
+        const res = await fetchWhatsAppAdmin('/api/whatsapp/instance', {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
@@ -1228,7 +1363,7 @@ async function conectarEvolutionQrCodeAdmin() {
                     const pollSession = (await window.supabaseClient?.auth?.getSession())?.data?.session;
                     const pollToken = pollSession?.access_token || '';
 
-                    const stRes = await fetch('/api/whatsapp/instance', {
+                    const stRes = await fetchWhatsAppAdmin('/api/whatsapp/instance', {
                         method: 'POST',
                         headers: { 
                             'Content-Type': 'application/json',
@@ -1239,7 +1374,7 @@ async function conectarEvolutionQrCodeAdmin() {
                             instanciaUrl: cfg.instanciaUrl,
                             instanciaNome: cfg.instanciaNome || 'lunoca-whatsapp'
                         })
-                    });
+                    }, 8000);
                     const stData = await stRes.json();
                     if (stData.connected || stData.state === 'open') {
                         pararPollingEvolutionQrCode();
@@ -1254,7 +1389,7 @@ async function conectarEvolutionQrCodeAdmin() {
                         const dot = document.getElementById('wa-status-dot');
                         if (dot) dot.className = 'whatsapp-pulse-dot online';
                     }
-                } catch (pollErr) {}
+                } catch (pollErr) { console.warn('[WhatsApp] Falha ao consultar status do QR:', pollErr.message); }
             }, 3000);
 
             return;
@@ -1301,7 +1436,7 @@ async function resetarInstanciaEvolutionAdmin() {
         const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
         const token = session?.access_token || '';
 
-        await fetch('/api/whatsapp/instance', {
+        await fetchWhatsAppAdmin('/api/whatsapp/instance', {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
