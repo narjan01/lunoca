@@ -452,21 +452,26 @@ export function inicializarKds() {
   // Configuração de subscrição Supabase Realtime
   iniciarRealtimeKds();
 
-  // Reconciliação periódica a cada 30 segundos
-  if (kdsState.reconcileTimer) clearInterval(kdsState.reconcileTimer);
-  kdsState.reconcileTimer = setInterval(() => {
-    carregarPainelKds();
-  }, 30000);
+  retomarTimersKds();
 
-  // Atualização cronométrica visual local a cada 10 segundos
+  // Primeiro carregamento
+  carregarPainelKds('TODAS');
+}
+
+
+export function retomarTimersKds() {
+  if (kdsState.reconcileTimer) clearInterval(kdsState.reconcileTimer);
+  kdsState.reconcileTimer = setInterval(() => { carregarPainelKds(); }, 30000);
   if (kdsState.relogioTimer) clearInterval(kdsState.relogioTimer);
   kdsState.relogioTimer = setInterval(() => {
     verificarAlertasDeAtraso();
     renderizarPainelKds();
   }, 10000);
+}
 
-  // Primeiro carregamento
-  carregarPainelKds('TODAS');
+export function pausarTimersKds() {
+  if (kdsState.reconcileTimer) { clearInterval(kdsState.reconcileTimer); kdsState.reconcileTimer = null; }
+  if (kdsState.relogioTimer) { clearInterval(kdsState.relogioTimer); kdsState.relogioTimer = null; }
 }
 
 function iniciarRealtimeKds() {
@@ -497,6 +502,7 @@ export function carregarKdsAdmin() {
     kdsInicializado = true;
     inicializarKds();
   } else {
+    retomarTimersKds();
     carregarPainelKds();
   }
 }
@@ -508,6 +514,8 @@ window.kdsAvancarItem = kdsAvancarItem;
 window.kdsMarcarUrgencia = kdsMarcarUrgencia;
 window.alternarKdsFullscreen = alternarKdsFullscreen;
 window.inicializarKds = inicializarKds;
+window.pausarTimersKds = pausarTimersKds;
+window.retomarTimersKds = retomarTimersKds;
 
 // ------------------------------------------------------------------------------
 // MODAL DE BRIEFING & REFERÊNCIAS VISUAIS NO KDS (FRENTE 043)

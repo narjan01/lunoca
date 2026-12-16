@@ -51,7 +51,7 @@ async function carregarComprasInsumosAdmin() {
     reposicaoCache = repData?.itens || [];
 
     // 2. Painel de Lotes e Validade FEFO (permitido para Admin e Operador - sanitizado para Operador)
-    const { data: lotesData } = await supabaseClient.rpc('obter_painel_lotes_validade', {
+    const { data: lotesData, error: lotesErr } = await supabaseClient.rpc('obter_painel_lotes_validade', {
       p_ingrediente_id: null,
       p_filtro_estado: filtroEstadoLoteAtual
     });
@@ -63,33 +63,40 @@ async function carregarComprasInsumosAdmin() {
     }
 
     // 3. Fornecedores (leitura permitida para Admin e Operador)
-    const { data: fornData } = await supabaseClient.rpc('listar_fornecedores_admin', {
+    const { data: fornData, error: fornErr } = await supabaseClient.rpc('listar_fornecedores_admin', {
       p_apenas_ativos: false
     });
     fornecedoresCache = fornData?.fornecedores || [];
 
     if (!isOperador) {
       // 4. CMV Real vs Teórico (exclusivo Admin)
-      const { data: cmvData } = await supabaseClient.rpc('obter_cmv_real_produto');
+      const { data: cmvData, error: cmvErr } = await supabaseClient.rpc('obter_cmv_real_produto');
+      if (cmvErr && typeof mostrarToast === 'function') mostrarToast('CMV real indisponível: ' + cmvErr.message, 'erro', 5000);
       cmvRealCache = cmvData?.produtos || [];
 
       // 5. Compras e Contas a Pagar
-      const { data: compRows } = await supabaseClient
+      const { data: compRows, error: compErr } = await supabaseClient
         .from('compras')
         .select('*')
         .order('id', { ascending: false })
         .limit(50);
+      if (compErr && typeof mostrarToast === 'function') mostrarToast('Histórico de compras indisponível: ' + compErr.message, 'erro', 5000);
       comprasCache = compRows || [];
 
-      const { data: cpRows } = await supabaseClient
+      const { data: cpRows, error: cpErr } = await supabaseClient
         .from('contas_pagar')
         .select('*')
         .order('data_vencimento', { ascending: true })
         .limit(50);
+      if (cpErr && typeof mostrarToast === 'function') mostrarToast('Contas a pagar indisponíveis: ' + cpErr.message, 'erro', 5000);
       contasPagarCache = cpRows || [];
     }
 
     renderizarPainelComprasInsumos();
+    const errosSecundarios = [lotesErr, fornErr].filter(Boolean);
+    if (errosSecundarios.length && typeof mostrarToast === 'function') {
+      mostrarToast('Parte dos dados de Compras não carregou: ' + errosSecundarios.map(e => e.message).join('; '), 'erro', 6000);
+    }
   } catch (err) {
     console.error('[Compras & Insumos] Erro:', err);
     container.innerHTML = `

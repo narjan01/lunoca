@@ -286,7 +286,21 @@ function renderizarSubAbaConsentimentoFid() {
     + '</div>';
 }
 
-async function submeterAjustePontosAdminUI() {
+
+var _fidEmAndamento = {};
+async function comTravaFidelidade(chave, fn) {
+  if (_fidEmAndamento[chave]) return;
+  _fidEmAndamento[chave] = true;
+  var btn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : null;
+  if (btn) btn.disabled = true;
+  try { await fn(); } finally {
+    delete _fidEmAndamento[chave];
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function submeterAjustePontosAdminUI() { return comTravaFidelidade('ajuste', _submeterAjustePontosAdminUI); }
+async function _submeterAjustePontosAdminUI() {
   var cliId = Number((document.getElementById('fid-aj-cliente-id') || {}).value || 0);
   var natureza = (document.getElementById('fid-aj-natureza') || {}).value || 'credito';
   var pontos = Number((document.getElementById('fid-aj-pontos') || {}).value || 0);
@@ -306,7 +320,8 @@ async function submeterAjustePontosAdminUI() {
   await carregarFidelidadeCampanhasAdmin();
 }
 
-async function executarExpiracaoPontosUI() {
+async function executarExpiracaoPontosUI() { return comTravaFidelidade('expiracao', _executarExpiracaoPontosUI); }
+async function _executarExpiracaoPontosUI() {
   var resp = await supabaseClient.rpc('expirar_pontos_fidelidade', {});
   if (resp.error || !resp.data || !resp.data.success) {
     if (typeof mostrarToast === 'function') mostrarToast('Erro ao processar expiração de pontos.', 'erro', 4000);
@@ -316,7 +331,8 @@ async function executarExpiracaoPontosUI() {
   await carregarFidelidadeCampanhasAdmin();
 }
 
-async function salvarCupomPromocionalUI() {
+async function salvarCupomPromocionalUI() { return comTravaFidelidade('cupom', _salvarCupomPromocionalUI); }
+async function _salvarCupomPromocionalUI() {
   var codigo = ((document.getElementById('fid-cupom-codigo') || {}).value || '').trim();
   var tipo = (document.getElementById('fid-cupom-tipo') || {}).value || 'percentual';
   var valor = Number((document.getElementById('fid-cupom-valor') || {}).value || 0);
@@ -343,7 +359,8 @@ async function salvarCupomPromocionalUI() {
   await carregarFidelidadeCampanhasAdmin();
 }
 
-async function salvarCampanhaAdminUI() {
+async function salvarCampanhaAdminUI() { return comTravaFidelidade('campanha', _salvarCampanhaAdminUI); }
+async function _salvarCampanhaAdminUI() {
   var codigo = ((document.getElementById('fid-camp-codigo') || {}).value || '').trim();
   var nome = ((document.getElementById('fid-camp-nome') || {}).value || '').trim();
   var template = (document.getElementById('fid-camp-template') || {}).value || 'VOLTE_A_COMPRAR';
@@ -367,7 +384,8 @@ async function salvarCampanhaAdminUI() {
   await carregarFidelidadeCampanhasAdmin();
 }
 
-async function dispararCampanhaMarketingUI(campanhaId) {
+async function dispararCampanhaMarketingUI(campanhaId) { return comTravaFidelidade('disparo-' + campanhaId, () => _dispararCampanhaMarketingUI(campanhaId)); }
+async function _dispararCampanhaMarketingUI(campanhaId) {
   var resp = await supabaseClient.rpc('disparar_campanha_marketing', {
     p_campanha_id: campanhaId,
     p_canal_envio: 'whatsapp_link'
@@ -386,7 +404,8 @@ async function dispararCampanhaMarketingUI(campanhaId) {
   await carregarFidelidadeCampanhasAdmin();
 }
 
-async function registrarConsentimentoMarketingUI() {
+async function registrarConsentimentoMarketingUI() { return comTravaFidelidade('consentimento', _registrarConsentimentoMarketingUI); }
+async function _registrarConsentimentoMarketingUI() {
   var cliId = Number((document.getElementById('fid-cons-cliente-id') || {}).value || 0);
   var canal = (document.getElementById('fid-cons-canal') || {}).value || 'whatsapp_marketing';
   var status = (document.getElementById('fid-cons-status') || {}).value || 'opt_in';

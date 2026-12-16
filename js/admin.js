@@ -112,6 +112,7 @@ function mudarTabAdmin(tab) {
     if(tab === 'hoje' && typeof carregarDashboardHoje === 'function') carregarDashboardHoje();
     if(tab === 'dashboard' && typeof carregarDashboardGerencial === 'function') carregarDashboardGerencial();
     if(tab === 'producao' && typeof carregarProducaoAdmin === 'function') carregarProducaoAdmin();
+    if(tab !== 'kds' && typeof pausarTimersKds === 'function') pausarTimersKds();
     if(tab === 'kds' && typeof carregarKdsAdmin === 'function') carregarKdsAdmin();
     if(tab === 'logistica' && typeof carregarLogisticaAdmin === 'function') carregarLogisticaAdmin();
     if(tab === 'retirada' && typeof carregarRetiradaAdmin === 'function') carregarRetiradaAdmin();

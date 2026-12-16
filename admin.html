@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel Administrativo | Lunoca Doceria</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/style.css?v=4.9.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="img/logo.jpg">
@@ -347,7 +347,7 @@
             <div style="display:flex; flex:1; min-width:240px; gap:8px;">
               <div style="position:relative; width:100%;">
                 <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:11px; color:#94a3b8; font-size:12px;"></i>
-                <input type="text" id="filtro-busca-orcamento" placeholder="Buscar por número, cliente ou telefone..." oninput="carregarOrcamentosAdmin(null, this.value)" style="width:100%; padding:8px 12px 8px 32px; font-size:13px; border-radius:8px; border:1px solid #cbd5e1; box-sizing:border-box;">
+                <input type="text" id="filtro-busca-orcamento" placeholder="Buscar por número, cliente ou telefone..." oninput="buscarOrcamentosDebounced(this.value)" style="width:100%; padding:8px 12px 8px 32px; font-size:13px; border-radius:8px; border:1px solid #cbd5e1; box-sizing:border-box;">
               </div>
             </div>
             <div class="filtro-pills-container" style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1322,7 +1322,7 @@
           </div>
           <div class="form-group">
             <label style="font-size:12px; font-weight:600;">Telefone / WhatsApp *</label>
-            <input type="tel" inputmode="tel" id="nova-enc-cliente-telefone" placeholder="(85) 99999-9999" required style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+            <input type="tel" inputmode="tel" id="nova-enc-cliente-telefone" placeholder="(83) 99999-9999" required style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
           </div>
         </div>
         <div class="form-group" style="margin-top:6px; margin-bottom:0;">
@@ -1597,7 +1597,7 @@
           </div>
           <div class="form-group">
             <label style="font-size:12px; font-weight:600;">Telefone / WhatsApp</label>
-            <input type="tel" inputmode="tel" id="orc-cliente-tel" placeholder="(88) 99999-9999" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
+            <input type="tel" inputmode="tel" id="orc-cliente-tel" placeholder="(83) 99999-9999" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; box-sizing:border-box;">
           </div>
           <div class="form-group">
             <label style="font-size:12px; font-weight:600;">E-mail (opcional)</label>
@@ -2017,26 +2017,26 @@
   <script src="js/produtos.js?v=3.0.0"></script>
   <script src="js/pedidos.js?v=3.1.0"></script>
   <script src="js/estoque.js?v=3.0.0"></script>
-  <script src="js/fichatecnica.js?v=3.0.0"></script>
-  <script src="js/financeiro.js?v=3.0.0"></script>
+  <script src="js/fichatecnica.js?v=4.9.0"></script>
+  <script src="js/financeiro.js?v=4.9.0"></script>
   <script src="js/mercadopago.js?v=3.3.0"></script>
-  <script src="js/admin.js?v=3.3.0"></script>
-  <script src="js/admin-operacao.js?v=3.1.0"></script>
-  <script src="js/admin-orcamentos.js?v=3.1.0"></script>
+  <script src="js/admin.js?v=4.9.0"></script>
+  <script src="js/admin-operacao.js?v=4.9.0"></script>
+  <script src="js/admin-orcamentos.js?v=4.9.0"></script>
   <script src="js/admin-crm.js?v=3.3.0"></script>
   <script src="js/admin-agenda.js?v=3.4.0"></script>
-  <script src="js/admin-dashboard.js?v=3.5.0"></script>
-  <script src="js/admin-compras.js?v=3.6.0"></script>
-  <script src="js/admin-tesouraria.js?v=3.7.0"></script>
-  <script src="js/admin-fidelidade.js?v=3.8.0"></script>
+  <script src="js/admin-dashboard.js?v=4.9.0"></script>
+  <script src="js/admin-compras.js?v=4.9.0"></script>
+  <script src="js/admin-tesouraria.js?v=4.9.0"></script>
+  <script src="js/admin-fidelidade.js?v=4.9.0"></script>
   <script src="js/admin-logistica.js?v=4.0.0"></script>
-  <script src="js/admin-custos.js?v=4.1.0"></script>
+  <script src="js/admin-custos.js?v=4.9.0"></script>
   <script src="js/admin-alertas.js?v=4.2.0"></script>
-  <script type="module" src="js/admin-equipe.js?v=4.3.0"></script>
+  <script type="module" src="js/admin-equipe.js?v=4.9.0"></script>
   <script type="module" src="js/admin-retirada.js?v=4.4.0"></script>
-  <script type="module" src="js/admin-pdv.js?v=4.6.0"></script>
-  <script type="module" src="js/admin-caixa.js?v=4.7.0"></script>
-  <script type="module" src="js/admin-kds.js?v=4.8.0"></script>
+  <script type="module" src="js/admin-pdv.js?v=4.9.0"></script>
+  <script type="module" src="js/admin-caixa.js?v=4.9.0"></script>
+  <script type="module" src="js/admin-kds.js?v=4.9.0"></script>
   <script type="module" src="js/whatsapp-helper.js?v=3.2.0"></script>
 
   <script>
