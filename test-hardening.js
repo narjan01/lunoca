@@ -533,10 +533,16 @@ assert.ok(
 console.log('    ✅ index.html não carrega scripts de administração no bundle inicial da loja.');
 
 assert.ok(
-  indexHtmlContent.includes('js/admin-loader.js'),
-  '[FALHA] index.html não possui o script admin-loader.js!'
+  !indexHtmlContent.includes('js/admin-loader.js') &&
+  !indexHtmlContent.includes('id="admin-section"') &&
+  !indexHtmlContent.includes('modal-novo-usuario-admin') &&
+  !indexHtmlContent.toLowerCase().includes('onrender.com') &&
+  !indexHtmlContent.includes('Gestão de Usuários') &&
+  !indexHtmlContent.includes('Fluxo de Caixa') &&
+  !indexHtmlContent.includes('Ficha Técnica & CMV'),
+  '[FALHA] index.html (vitrine pública) ainda contém markup/link do painel administrativo!'
 );
-console.log('    ✅ index.html possui admin-loader.js para lazy-loading sob demanda.');
+console.log('    ✅ Vitrine pública sem markup, scripts ou links internos do admin (isolado em admin.html).');
 
 assert.ok(
   fs.existsSync('admin.html') && fs.existsSync('js/admin-loader.js') && fs.existsSync('js/fichatecnica.js'),
@@ -4162,6 +4168,60 @@ assert.ok(
 );
 console.log('    ✅ PERS13 aprovado: KDS fail-closed bloqueia transição produtiva de briefing pendente com auditoria e suporte a ajustes.');
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–44 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// FASE 45: Auditoria da vitrine + frete por distância (2026-12-24)
+console.log('\n🧭 FASE 45: Vitrine isolada, checkout pt-BR e frete por distância...');
+{
+  const index45 = fs.readFileSync('index.html', 'utf-8');
+  const pedidos45 = fs.readFileSync('js/pedidos.js', 'utf-8');
+  const app45 = fs.readFileSync('js/app.js', 'utf-8');
+  const produtos45 = fs.readFileSync('js/produtos.js', 'utf-8');
+  const m052 = fs.readFileSync('supabase/migrations/052_frete_por_distancia_e_observacoes.sql', 'utf-8');
+
+  assert.ok(
+    index45.includes('rel="canonical" href="https://www.lunocadoceria.com.br/"') &&
+    index45.includes('property="og:url" content="https://www.lunocadoceria.com.br/"') &&
+    index45.includes('property="og:image" content="https://www.lunocadoceria.com.br/img/brownie.jpg"') &&
+    index45.includes('Segunda a sábado, 9h às 16h (exceto feriados, inclusive municipais)') &&
+    index45.includes('https://www.instagram.com/lunocadoceria/') &&
+    index45.includes('Cancelamento:</strong> até 2 dias antes da encomenda') &&
+    index45.includes('id="modal-observacoes"') &&
+    !index45.includes('<img id="modal-img" src=""'),
+    '[FALHA FASE45] SEO/confiança/observações da vitrine incompletos!'
+  );
+
+  assert.ok(
+    pedidos45.includes('let modalidadePedidoAtual = null') &&
+    pedidos45.includes("fetch('/api/frete'") &&
+    app45.includes('function parseDataPedidoBR') &&
+    app45.includes('function mascaraDataPedido') &&
+    produtos45.includes("restantes === 1 ? 'opção' : 'opções'") &&
+    produtos45.includes('respostasPz.observacoes'),
+    '[FALHA FASE45] Checkout sem modalidade inicial neutra, frete, data pt-BR, plural ou observações!'
+  );
+
+  assert.ok(
+    m052.includes('p_taxa_entrega IN (10.00, 15.00, 20.00, 25.00, 30.00)') &&
+    m052.includes("'TAXA_ENTREGA_INVALIDA'") &&
+    m052.includes("'observacoes'") &&
+    fs.readFileSync('sql/install.sql', 'utf-8').includes('052_frete_por_distancia_e_observacoes.sql'),
+    '[FALHA FASE45] Migration 052 (faixas de frete + observações) ausente ou fora dos SQL gerados!'
+  );
+
+  const frete = await import('./functions/api/frete.js');
+  const fronteiras = [
+    [0, 10], [4, 10], [4.01, 15], [8, 15], [8.01, 20], [12, 20],
+    [12.01, 25], [16, 25], [16.01, 30], [20, 30], [20.01, null], [35, null]
+  ];
+  for (const [km, esperado] of fronteiras) {
+    assert.strictEqual(frete.taxaPorDistanciaKm(km), esperado,
+      `[FALHA FASE45] Frete em ${km} km deveria ser ${esperado}, veio ${frete.taxaPorDistanciaKm(km)}`);
+  }
+  const distMesmoPonto = frete.distanciaEntreKm({ lat: -7.16, lon: -34.85 }, { lat: -7.16, lon: -34.85 });
+  assert.ok(distMesmoPonto < 0.001, '[FALHA FASE45] Haversine do mesmo ponto deveria ser ~0!');
+  console.log('    ✅ FASE 45 aprovada: vitrine isolada, faixas de frete nas fronteiras 4/8/12/16/20 km e sem entrega acima de 20 km.');
+}
+
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–45 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 

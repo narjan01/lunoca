@@ -2179,3 +2179,92 @@ img { max-width: 100%; }
   .header-status-badge { display: none !important; }
   .header-logo { justify-content: flex-start; }
 }
+
+/* ==========================================================================
+   Auditoria da vitrine (2026-12-24): CTA, cards alinhados, foto inteira,
+   fechar visível e status do frete por distância
+   ========================================================================== */
+.hero-cta {
+  margin-top: 16px;
+  min-height: 46px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(142, 78, 198, 0.28);
+  position: relative;
+  z-index: 1;
+}
+#cardapio { scroll-margin-top: 120px; }
+
+/* Todos os cards com a mesma altura mínima da grade (sem card "baixinho") */
+.produto-card-boutique { min-height: 178px; }
+.produto-thumb-wrap {
+  width: 148px;
+  min-height: 178px;
+  background: linear-gradient(160deg, #fbf9ff 0%, #fdf2f8 100%);
+  display: flex;
+  align-items: center;
+}
+/* Foto inteira, sem cortar laterais/topo/base (paisagem, quadrada ou retrato) */
+.produto-thumb-wrap img { object-fit: contain; height: auto; max-height: 100%; }
+.produto-desc-boutique { min-height: 2.9em; }
+.produto-sabores-preview { min-height: 22px; align-content: flex-start; }
+
+/* Modal: foto inteira e botão fechar sempre visível/tocável sobre a foto */
+.modal-hero-cover {
+  height: 240px;
+  background: linear-gradient(160deg, #fbf9ff 0%, #fdf2f8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-hero-cover img { object-fit: contain; width: auto; max-width: 100%; height: auto; max-height: 100%; }
+.close-modal-produto {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--text-dark);
+  font-size: 26px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  z-index: 5;
+  padding: 0;
+}
+#modal-observacoes { width: 100%; font-size: 16px; resize: vertical; box-sizing: border-box; }
+
+/* Status do cálculo de entrega no checkout */
+.frete-status {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid #ebdcf7;
+  background: #faf7fc;
+  color: #554440;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.frete-status[data-state="ok"] { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+.frete-status[data-state="erro"] { border-color: #fecdd3; background: #fff1f2; color: #9f1239; }
+.frete-status[data-state="aviso"] { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+
+@media (max-width: 480px) {
+  .produto-card-boutique { min-height: 172px; }
+  .produto-thumb-wrap { width: 124px; min-height: 172px; }
+  .store-info-strip .info-wide { grid-column: 1 / -1; }
+  .modal-hero-cover { height: 210px; }
+}

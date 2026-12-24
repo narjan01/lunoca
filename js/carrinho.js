@@ -26,7 +26,12 @@ function atualizarBotaoCarrinho() {
   if (qtdEl) qtdEl.innerText = totalItens;
   const totalFmt = typeof formatarBRL === 'function' ? formatarBRL(totalValor) : `R$ ${totalValor.toFixed(2).replace('.', ',')}`;
   if (valorBtnEl) valorBtnEl.innerText = totalFmt;
-  if (totalEl) totalEl.innerText = totalFmt;
+  const subtotalEl = document.getElementById('subtotal-carrinho');
+  if (subtotalEl) subtotalEl.innerText = totalFmt;
+  // O total final (com/sem entrega) é recalculado por recalcularTotalCheckout;
+  // sem essa função, cai para o subtotal.
+  if (typeof recalcularTotalCheckout === 'function') recalcularTotalCheckout();
+  else if (totalEl) totalEl.innerText = totalFmt;
 
   if (btnFlutuante) {
     btnFlutuante.style.display = totalItens > 0 ? 'flex' : 'none';
@@ -95,6 +100,7 @@ function renderizarItensCheckout() {
           }
           return `${k}: ${v.join(', ')}`;
         }
+        if (k === 'observacoes') return `Obs.: ${v}`;
         return `${k}: ${/^#[0-9a-f]{6}$/i.test(String(v)) ? 'cor personalizada' : v}`;
       }).join(' • ');
 
@@ -162,6 +168,7 @@ function alterarQuantidade(index, delta) {
   salvarCarrinhoLocal();
   atualizarBotaoCarrinho();
   renderizarItensCheckout();
+  if (typeof recalcularTotalCheckout === 'function') recalcularTotalCheckout();
 }
 
 function removerItemCarrinho(index) {
@@ -172,6 +179,7 @@ function removerItemCarrinho(index) {
   salvarCarrinhoLocal();
   atualizarBotaoCarrinho();
   renderizarItensCheckout();
+  if (typeof recalcularTotalCheckout === 'function') recalcularTotalCheckout();
 }
 
 function irParaCheckout() {
@@ -236,6 +244,10 @@ function irParaCheckout() {
 
   if (typeof recalcularTotalCheckout === 'function') {
     recalcularTotalCheckout();
+  }
+  if (typeof modalidadePedidoAtual !== 'undefined' && modalidadePedidoAtual === 'entrega' &&
+      typeof calcularFreteCheckout === 'function') {
+    calcularFreteCheckout();
   }
 }
 

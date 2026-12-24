@@ -6,11 +6,11 @@
 // Ao publicar mudança de front, bumpar CACHE_NAME e o ?v= no index.html.
 // ==========================================================================
 
-const CACHE_NAME = 'lunoca-cache-v3.3.0';
+const CACHE_NAME = 'lunoca-cache-v20261224.1';
 
 const PRECACHE_ASSETS = [
   '/',
-  '/css/style.css?v=3.3.0',
+  '/css/style.css?v=20261224.1',
   '/manifest.json',
   '/img/logo.jpg'
 ];

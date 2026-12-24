@@ -187,6 +187,7 @@ function buscarCepCheckout() {
           }
           const numEl = document.getElementById('checkout-numero');
           if (numEl) numEl.focus();
+          if (typeof calcularFreteCheckout === 'function') calcularFreteCheckout();
         } else {
           if (ruaEl) ruaEl.placeholder = "Ex: Rua das Flores, 123";
           mostrarToast("CEP não encontrado. Preencha seu endereço manualmente.", 'aviso');
@@ -272,7 +273,40 @@ function mostrarTela(telaId) {
   }
 }
 
-function configurarRegraData() {
+// Data do pedido sempre exibida em pt-BR (dd/mm/aaaa), independente do
+// navegador; internamente o checkout converte para ISO (aaaa-mm-dd).
+function mascaraDataPedido(input) {
+  if (!input) return;
+  let v = String(input.value || '').replace(/\D/g, '').slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  input.value = v;
+}
+
+function formatarDataBR(data) {
+  const d = data instanceof Date ? data : new Date(data);
+  if (isNaN(d.getTime())) return '';
+  return String(d.getDate()).padStart(2, '0') + '/' +
+    String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+
+// Aceita dd/mm/aaaa (exibição) ou aaaa-mm-dd (legado) e devolve ISO ou null.
+function parseDataPedidoBR(valor) {
+  const txt = String(valor || '').trim();
+  let ano, mes, dia;
+  let m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt);
+  if (m) { dia = +m[1]; mes = +m[2]; ano = +m[3]; }
+  else {
+    m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt);
+    if (!m) return null;
+    ano = +m[1]; mes = +m[2]; dia = +m[3];
+  }
+  const d = new Date(ano, mes - 1, dia);
+  if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+  return ano + '-' + String(mes).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
+}
+
+function dataMinimaPedido() {
   let d = new Date();
   let diasUteis = 2;
   let adicionados = 0;
@@ -283,14 +317,20 @@ function configurarRegraData() {
       adicionados++;
     }
   }
+  return d;
+}
+
+function configurarRegraData() {
+  const d = dataMinimaPedido();
+  const isoLocal = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   let campo = document.getElementById('data-pedido');
   if (campo) {
-    const isoLocal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    campo.min = isoLocal;
-    if (!campo.value || campo.value < isoLocal) campo.value = isoLocal;
+    campo.dataset.minIso = isoLocal;
+    const atualIso = parseDataPedidoBR(campo.value);
+    if (!atualIso || atualIso < isoLocal) campo.value = formatarDataBR(d);
     const ajuda = document.getElementById('data-pedido-ajuda');
     if (ajuda) {
-      ajuda.textContent = `Data mais cedo disponível: ${d.toLocaleDateString('pt-BR')} (mínimo de 2 dias úteis).`;
+      ajuda.textContent = 'Data mais cedo disponível: ' + formatarDataBR(d) + ' (mínimo de 2 dias úteis). Formato: dd/mm/aaaa.';
     }
   }
 }

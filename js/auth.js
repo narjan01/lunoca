@@ -157,10 +157,8 @@ async function carregarPerfilUsuario(authUser) {
         ativo: true
       };
 
-      // Pré-carrega módulos administrativos sob demanda apenas para equipe autorizada
-      if ((usuarioAtual.nivel === 'admin' || usuarioAtual.nivel === 'operador') && typeof garantirModulosAdmin === 'function') {
-        garantirModulosAdmin();
-      }
+      // O painel administrativo vive isolado em admin.html; a vitrine não
+      // carrega markup nem scripts internos, mesmo para a equipe.
     }
   } catch (error) {
     console.error("Erro ao carregar perfil:", error);
