@@ -76,7 +76,7 @@ async function calcularFreteCheckout() {
 
     if (cep.length !== 8 || rua.length < 5) {
         freteCotacao = { status: 'pendente', taxa: null, distanciaKm: null, mensagem: '' };
-        atualizarStatusFrete('Informe o CEP e o endereço para calcular a entrega. Entregamos em um raio de até 20 km da loja: até 4 km R$ 10,00; depois, +R$ 5,00 a cada 4 km (máximo de R$ 30,00).', 'aviso');
+        atualizarStatusFrete('Informe o CEP e o endereço para calcular a entrega. Entregamos até 20 km de distância estimada de rota da loja: até 4 km R$ 10,00; depois, +R$ 5,00 a cada 4 km (máximo de R$ 30,00).', 'aviso');
         recalcularTotalCheckout();
         return freteCotacao;
     }
@@ -94,7 +94,7 @@ async function calcularFreteCheckout() {
         const dados = await res.json().catch(() => null);
         if (res.ok && dados && dados.success && dados.entregavel) {
             freteCotacao = { status: 'ok', taxa: Number(dados.taxa), distanciaKm: Number(dados.distanciaKm), mensagem: dados.mensagem || '' };
-            atualizarStatusFrete(dados.mensagem + ' Distância em linha reta (raio) a partir da loja.', 'ok');
+            atualizarStatusFrete(dados.mensagem, 'ok');
         } else if (res.ok && dados && dados.success && !dados.entregavel) {
             freteCotacao = { status: 'fora', taxa: null, distanciaKm: Number(dados.distanciaKm), mensagem: dados.mensagem || '' };
             atualizarStatusFrete(dados.mensagem, 'erro');
@@ -236,7 +236,7 @@ async function enviarPedido() {
             if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
             return mostrarToast(cotacao.mensagem || "Não conseguimos calcular a entrega para este endereço. Confirme pelo WhatsApp (83) 99636-4748 ou escolha a retirada no balcão.", 'aviso');
         }
-        end += ' [Entrega: ' + Number(cotacao.distanciaKm).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km (raio), taxa ' + (typeof formatarBRL === 'function' ? formatarBRL(cotacao.taxa) : 'R$ ' + cotacao.taxa) + ']';
+        end += ' [Entrega: ' + Number(cotacao.distanciaKm).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km (distância estimada de rota), taxa ' + (typeof formatarBRL === 'function' ? formatarBRL(cotacao.taxa) : 'R$ ' + cotacao.taxa) + ']';
     }
 
     if (!carrinho || carrinho.length === 0) {

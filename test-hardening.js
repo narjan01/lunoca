@@ -4208,17 +4208,30 @@ console.log('\n🧭 FASE 45: Vitrine isolada, checkout pt-BR e frete por distân
   );
 
   const frete = await import('./functions/api/frete.js');
-  const fronteiras = [
-    [0, 10], [4, 10], [4.01, 15], [8, 15], [8.01, 20], [12, 20],
-    [12.01, 25], [16, 25], [16.01, 30], [20, 30], [20.01, null], [35, null]
+  // Fator de correção 1,25 (decisão do Narjan): faixas sobre a distância
+  // estimada de rota = linha reta × 1,25. Fronteiras em reta: 3,2/6,4/9,6/12,8/16.
+  assert.strictEqual(frete.FATOR_CORRECAO_ROTA, 1.25,
+    '[FALHA FASE45] Fator de correção de rota deveria ser 1,25!');
+  const fronteirasReta = [
+    [0, 10], [3.20, 10], [3.21, 15], [6.40, 15], [6.41, 20], [9.60, 20],
+    [9.61, 25], [12.80, 25], [12.81, 30], [16.00, 30], [16.01, null], [35, null],
+    [3.56, 15], // Valentina (reta) -> rota estimada 4,45 km
+    [7.53, 20]  // Bancários (reta) -> rota estimada 9,41 km
   ];
-  for (const [km, esperado] of fronteiras) {
-    assert.strictEqual(frete.taxaPorDistanciaKm(km), esperado,
-      `[FALHA FASE45] Frete em ${km} km deveria ser ${esperado}, veio ${frete.taxaPorDistanciaKm(km)}`);
+  for (const [km, esperado] of fronteirasReta) {
+    assert.strictEqual(frete.taxaPorDistanciaRetaKm(km), esperado,
+      `[FALHA FASE45] Frete em ${km} km de reta deveria ser ${esperado}, veio ${frete.taxaPorDistanciaRetaKm(km)}`);
   }
+  assert.ok(
+    index45.includes('distância estimada de rota') &&
+    pedidos45.includes('distância estimada de rota') &&
+    !index45.includes('raio a partir da loja') &&
+    !pedidos45.includes('linha reta'),
+    '[FALHA FASE45] Texto do cliente deveria dizer "distância estimada de rota", sem linha reta/raio!'
+  );
   const distMesmoPonto = frete.distanciaEntreKm({ lat: -7.16, lon: -34.85 }, { lat: -7.16, lon: -34.85 });
   assert.ok(distMesmoPonto < 0.001, '[FALHA FASE45] Haversine do mesmo ponto deveria ser ~0!');
-  console.log('    ✅ FASE 45 aprovada: vitrine isolada, faixas de frete nas fronteiras 4/8/12/16/20 km e sem entrega acima de 20 km.');
+  console.log('    ✅ FASE 45 aprovada: vitrine isolada, frete com fator 1,25 (fronteiras em reta 3,2/6,4/9,6/12,8/16 km) e sem entrega acima de 20 km de rota estimada.');
 }
 
 

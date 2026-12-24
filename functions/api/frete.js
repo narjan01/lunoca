@@ -5,11 +5,15 @@
 //   até 4 km = R$ 10 · até 8 km = R$ 15 · até 12 km = R$ 20
 //   até 16 km = R$ 25 · até 20 km = R$ 30 · acima de 20 km = sem entrega
 //
-// Método: RAIO (distância em linha reta a partir da loja). A rota de rua
-// exigiria um serviço de roteamento; os servidores públicos gratuitos
-// (OSRM/Valhalla da FOSSGIS) são de demonstração, sem garantia e com uso
-// comercial restrito, então não são base segura para o checkout. Se um dia
-// houver chave de um provedor de rotas, troca-se só o cálculo da distância.
+// Método: DISTÂNCIA ESTIMADA DE ROTA. Mede-se a linha reta (haversine) e
+// aplica-se o fator de correção 1,25 antes das faixas, para aproximar a
+// rota de rua (validação em João Pessoa: rota real 21–35% maior que a reta;
+// Valentina 3,56 km de reta ≈ 4,80 km de rota). A rota exata exigiria um
+// serviço de roteamento; os servidores públicos gratuitos (OSRM/Valhalla da
+// FOSSGIS) são de demonstração, sem garantia e com uso comercial restrito,
+// então não são base segura para o checkout. Para o cliente, o texto é
+// "distância estimada de rota" — nunca promete rota exata. Efeito do fator:
+// R$ 10 até 3,2 km em reta; limite de entrega 16 km em reta (≈ 20 km de rota).
 //
 // Geocodificação (nesta ordem, sempre no servidor e com cache):
 //   1) Nominatim/OpenStreetMap pelo endereço completo (proxy + cache,
@@ -28,7 +32,16 @@ export const LOJA = {
 
 const USER_AGENT = 'LunocaDoceria/1.0 (+https://www.lunocadoceria.com.br)';
 
-/** Taxa pela distância em km; null quando fora da área de entrega (> 20 km). */
+export const FATOR_CORRECAO_ROTA = 1.25;
+
+/** Distância estimada de rota (km) a partir da distância em linha reta. */
+export function distanciaEstimadaRotaKm(distanciaRetaKm) {
+  const d = Number(distanciaRetaKm);
+  if (!Number.isFinite(d) || d < 0) return null;
+  return d * FATOR_CORRECAO_ROTA;
+}
+
+/** Taxa pela distância estimada de rota em km; null fora da área (> 20 km). */
 export function taxaPorDistanciaKm(distanciaKm) {
   const d = Number(distanciaKm);
   if (!Number.isFinite(d) || d < 0) return null;
@@ -38,6 +51,12 @@ export function taxaPorDistanciaKm(distanciaKm) {
   if (d <= 16) return 25.00;
   if (d <= 20) return 30.00;
   return null;
+}
+
+/** Taxa a partir da distância em linha reta: aplica o fator 1,25 e as faixas. */
+export function taxaPorDistanciaRetaKm(distanciaRetaKm) {
+  const estimada = distanciaEstimadaRotaKm(distanciaRetaKm);
+  return estimada === null ? null : taxaPorDistanciaKm(estimada);
 }
 
 /** Distância em linha reta (haversine) entre dois pontos {lat, lon}, em km. */
@@ -188,7 +207,8 @@ export async function onRequestPost(context) {
       }, 503, corsHeaders);
     }
 
-    const distanciaKm = distanciaEntreKm(origem, destino);
+    const distanciaRetaKm = distanciaEntreKm(origem, destino);
+    const distanciaKm = distanciaEstimadaRotaKm(distanciaRetaKm);
     const taxa = taxaPorDistanciaKm(distanciaKm);
     const distanciaFmt = distanciaKm.toLocaleString('pt-BR', {
       minimumFractionDigits: 2, maximumFractionDigits: 2
@@ -198,22 +218,22 @@ export async function onRequestPost(context) {
       return respostaJson({
         success: true,
         entregavel: false,
-        metodo: 'raio',
+        metodo: 'rota-estimada',
         distanciaKm: Number(distanciaKm.toFixed(2)),
         taxa: null,
         fonte: destino.fonte,
-        mensagem: 'Este endereço fica a ' + distanciaFmt + ' km da loja (raio). Não entregamos nesta localidade: nosso raio de entrega é de até 20 km. Você pode escolher a retirada no balcão ou falar com a gente no WhatsApp (83) 99636-4748.'
+        mensagem: 'Este endereço fica a uma distância estimada de rota de ' + distanciaFmt + ' km da loja. Não entregamos nesta localidade: entregamos até 20 km de distância estimada de rota. Você pode escolher a retirada no balcão ou falar com a gente no WhatsApp (83) 99636-4748.'
       }, 200, corsHeaders);
     }
 
     return respostaJson({
       success: true,
       entregavel: true,
-      metodo: 'raio',
+      metodo: 'rota-estimada',
       distanciaKm: Number(distanciaKm.toFixed(2)),
       taxa,
       fonte: destino.fonte,
-      mensagem: 'Entrega calculada: ' + distanciaFmt + ' km da loja (raio), taxa de ' +
+      mensagem: 'Entrega calculada: distância estimada de rota de ' + distanciaFmt + ' km da loja, taxa de ' +
         taxa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '.'
     }, 200, corsHeaders);
   } catch (err) {
