@@ -2,11 +2,24 @@
 // LUNOCA DOCERIA - Módulo de Pedidos e Integração Mercado Pago
 // ==========================================================================
 
-let modalidadePedidoAtual = 'entrega';
-let taxaEntregaValor = 10.00; // Taxa padrão para entrega em domicílio (R$ 10,00) ou R$ 0,00 na retirada
+// Modalidade começa SEM escolha: a taxa de entrega só entra no total depois
+// que o cliente escolhe entrega (e o frete é calculado pelo endereço).
+let modalidadePedidoAtual = null; // 'entrega' | 'retirada' | null
+let freteCotacao = { status: 'pendente', taxa: null, distanciaKm: null, mensagem: '' };
+let freteDebounceTimer = null;
 
 function obterTaxaEntrega() {
-    return modalidadePedidoAtual === 'retirada' ? 0.00 : taxaEntregaValor;
+    if (modalidadePedidoAtual === 'retirada') return 0.00;
+    if (modalidadePedidoAtual === 'entrega' && freteCotacao.status === 'ok') return freteCotacao.taxa;
+    return null; // ainda não calculada / fora da área / erro
+}
+
+function atualizarStatusFrete(texto, estado) {
+    const el = document.getElementById('frete-status');
+    if (!el) return;
+    el.textContent = texto;
+    if (estado) el.dataset.state = estado;
+    else delete el.dataset.state;
 }
 
 function recalcularTotalCheckout() {
@@ -17,22 +30,89 @@ function recalcularTotalCheckout() {
         const qtd = Math.max(1, parseInt(item.quantidade || 1, 10));
         subtotal += (parseFloat(item.preco) || 0) * qtd;
     }
+    const fmt = (v) => typeof formatarBRL === 'function' ? formatarBRL(v) : 'R$ ' + v.toFixed(2).replace('.', ',');
 
-    const taxa = obterTaxaEntrega();
-    const totalGeral = subtotal + taxa;
-
-    const elTotal = document.getElementById('total-carrinho');
-    if (elTotal) elTotal.innerText = typeof formatarBRL === 'function' ? formatarBRL(totalGeral) : `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+    const elSubtotal = document.getElementById('subtotal-carrinho');
+    if (elSubtotal) elSubtotal.innerText = fmt(subtotal);
 
     const elTaxa = document.getElementById('taxa-entrega-display');
-    if (elTaxa) {
-        elTaxa.innerText = modalidadePedidoAtual === 'retirada' ? 'Grátis (Retirada no Balcão)' : `R$ ${taxa.toFixed(2).replace('.', ',')}`;
+    const elTotal = document.getElementById('total-carrinho');
+    const taxa = obterTaxaEntrega();
+
+    if (modalidadePedidoAtual === 'retirada') {
+        if (elTaxa) elTaxa.innerText = 'Grátis (Retirada no Balcão)';
+        if (elTotal) elTotal.innerText = fmt(subtotal);
+    } else if (modalidadePedidoAtual === 'entrega' && taxa !== null) {
+        if (elTaxa) elTaxa.innerText = fmt(taxa);
+        if (elTotal) elTotal.innerText = fmt(subtotal + taxa);
+    } else if (modalidadePedidoAtual === 'entrega' && freteCotacao.status === 'fora') {
+        if (elTaxa) elTaxa.innerText = 'Fora da área de entrega';
+        if (elTotal) elTotal.innerText = fmt(subtotal) + ' + entrega';
+    } else if (modalidadePedidoAtual === 'entrega') {
+        if (elTaxa) elTaxa.innerText = freteCotacao.status === 'calculando' ? 'Calculando...' : 'Calculada pelo endereço';
+        if (elTotal) elTotal.innerText = fmt(subtotal) + ' + entrega';
+    } else {
+        if (elTaxa) elTaxa.innerText = 'Escolha entrega ou retirada';
+        if (elTotal) elTotal.innerText = fmt(subtotal);
     }
+}
+
+function invalidarFreteCheckout(agendar) {
+    if (freteCotacao.status !== 'calculando') {
+        freteCotacao = { status: 'pendente', taxa: null, distanciaKm: null, mensagem: '' };
+    }
+    recalcularTotalCheckout();
+    if (agendar && modalidadePedidoAtual === 'entrega') {
+        clearTimeout(freteDebounceTimer);
+        freteDebounceTimer = setTimeout(() => calcularFreteCheckout(), 900);
+    }
+}
+
+async function calcularFreteCheckout() {
+    if (modalidadePedidoAtual !== 'entrega') return freteCotacao;
+    const cep = (document.getElementById('checkout-cep')?.value || '').replace(/\D/g, '');
+    const rua = (document.getElementById('checkout-rua')?.value || '').trim();
+    const numero = (document.getElementById('checkout-numero')?.value || '').trim();
+
+    if (cep.length !== 8 || rua.length < 5) {
+        freteCotacao = { status: 'pendente', taxa: null, distanciaKm: null, mensagem: '' };
+        atualizarStatusFrete('Informe o CEP e o endereço para calcular a entrega. Entregamos até 20 km de distância estimada de rota da loja: até 4 km R$ 10,00; depois, +R$ 5,00 a cada 4 km (máximo de R$ 30,00).', 'aviso');
+        recalcularTotalCheckout();
+        return freteCotacao;
+    }
+
+    freteCotacao = { status: 'calculando', taxa: null, distanciaKm: null, mensagem: '' };
+    atualizarStatusFrete('Calculando a entrega pelo seu endereço...', null);
+    recalcularTotalCheckout();
+
+    try {
+        const res = await fetch('/api/frete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cep, rua, numero })
+        });
+        const dados = await res.json().catch(() => null);
+        if (res.ok && dados && dados.success && dados.entregavel) {
+            freteCotacao = { status: 'ok', taxa: Number(dados.taxa), distanciaKm: Number(dados.distanciaKm), mensagem: dados.mensagem || '' };
+            atualizarStatusFrete(dados.mensagem, 'ok');
+        } else if (res.ok && dados && dados.success && !dados.entregavel) {
+            freteCotacao = { status: 'fora', taxa: null, distanciaKm: Number(dados.distanciaKm), mensagem: dados.mensagem || '' };
+            atualizarStatusFrete(dados.mensagem, 'erro');
+        } else {
+            freteCotacao = { status: 'erro', taxa: null, distanciaKm: null, mensagem: (dados && dados.error) || '' };
+            atualizarStatusFrete((dados && dados.error) || 'Não conseguimos calcular a entrega para este endereço. Confira o CEP e o endereço, confirme pelo WhatsApp (83) 99636-4748 ou escolha a retirada no balcão.', 'erro');
+        }
+    } catch (err) {
+        freteCotacao = { status: 'erro', taxa: null, distanciaKm: null, mensagem: '' };
+        atualizarStatusFrete('Não conseguimos calcular a entrega agora. Confira sua conexão, confirme pelo WhatsApp (83) 99636-4748 ou escolha a retirada no balcão.', 'erro');
+    }
+    recalcularTotalCheckout();
+    return freteCotacao;
 }
 
 function selecionarModalidade(tipo) {
     modalidadePedidoAtual = tipo === 'retirada' ? 'retirada' : 'entrega';
-    
+
     const btnEntrega = document.getElementById('btn-modalidade-entrega');
     const btnRetirada = document.getElementById('btn-modalidade-retirada');
     const containerEnd = document.getElementById('campo-endereco-container');
@@ -54,6 +134,7 @@ function selecionarModalidade(tipo) {
     }
 
     recalcularTotalCheckout();
+    if (modalidadePedidoAtual === 'entrega') calcularFreteCheckout();
 }
 
 function mascaraCPF(input) {
@@ -89,9 +170,11 @@ async function enviarPedido() {
     let numeroInput = (document.getElementById('checkout-numero')?.value || (usuarioAtual?.numero || '')).trim();
     let complementoInput = (document.getElementById('checkout-complemento')?.value || (usuarioAtual?.complemento || '')).trim();
 
-    let data = document.getElementById('data-pedido').value;
+    let data = typeof parseDataPedidoBR === 'function'
+        ? parseDataPedidoBR(document.getElementById('data-pedido').value)
+        : document.getElementById('data-pedido').value;
     let formaPagamento = document.getElementById('pagamento').value;
-    let modalidade = modalidadePedidoAtual || 'entrega';
+    let modalidade = modalidadePedidoAtual;
     let end = '';
 
     // Validações
@@ -111,6 +194,11 @@ async function enviarPedido() {
         return mostrarToast("Por favor, digite um CPF válido e com dígitos verificadores corretos para o pagamento.", 'aviso');
     }
 
+    if (!modalidade) {
+        if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
+        return mostrarToast("Escolha se você quer entrega em domicílio ou retirada no balcão!", 'aviso');
+    }
+
     if (modalidade === 'retirada') {
         end = 'Retirada no Balcão (Loja Lunoca)';
     } else {
@@ -119,15 +207,36 @@ async function enviarPedido() {
         } else {
             end = (document.getElementById('endereco-checkout')?.value || '').trim();
         }
-        if (!end) {
+        if (!end || !ruaInput || cepInput.replace(/\D/g, '').length !== 8) {
             if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-            return mostrarToast("Por favor, informe o endereço completo de entrega!", 'aviso');
+            return mostrarToast("Por favor, informe o CEP e o endereço completo de entrega para calcularmos o frete!", 'aviso');
         }
     }
 
     if (!data) {
         if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
-        return mostrarToast("Por favor, selecione a data agendada para " + (modalidade === 'retirada' ? 'a retirada!' : 'a entrega!'), 'aviso');
+        return mostrarToast("Informe a data agendada no formato dd/mm/aaaa para " + (modalidade === 'retirada' ? 'a retirada!' : 'a entrega!'), 'aviso');
+    }
+
+    const dataMinIso = document.getElementById('data-pedido')?.dataset?.minIso;
+    if (dataMinIso && data < dataMinIso) {
+        if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
+        const minBR = dataMinIso.split('-').reverse().join('/');
+        return mostrarToast("A data mais cedo disponível é " + minBR + " (mínimo de 2 dias úteis).", 'aviso');
+    }
+
+    // Frete recalculado no servidor no ato do pedido (nunca assume valor fixo)
+    if (modalidade === 'entrega') {
+        const cotacao = await calcularFreteCheckout();
+        if (cotacao.status === 'fora') {
+            if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
+            return mostrarToast(cotacao.mensagem || "Não entregamos nesta localidade. Escolha a retirada no balcão.", 'aviso');
+        }
+        if (cotacao.status !== 'ok') {
+            if (btnConfirmar) { btnConfirmar.disabled = false; btnConfirmar.innerHTML = textoOriginalBtn; }
+            return mostrarToast(cotacao.mensagem || "Não conseguimos calcular a entrega para este endereço. Confirme pelo WhatsApp (83) 99636-4748 ou escolha a retirada no balcão.", 'aviso');
+        }
+        end += ' [Entrega: ' + Number(cotacao.distanciaKm).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km (distância estimada de rota), taxa ' + (typeof formatarBRL === 'function' ? formatarBRL(cotacao.taxa) : 'R$ ' + cotacao.taxa) + ']';
     }
 
     if (!carrinho || carrinho.length === 0) {

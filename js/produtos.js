@@ -191,7 +191,8 @@ function renderizarProdutosApp() {
           previewSaboresHtml += `<span class="sabor-mini-pill">${escapeHTML(s)}</span>`;
         }
         if (arr.length > 2) {
-          previewSaboresHtml += `<span class="sabor-mini-pill more">+${arr.length - 2} opções</span>`;
+          const restantes = arr.length - 2;
+          previewSaboresHtml += `<span class="sabor-mini-pill more">+${restantes} ${restantes === 1 ? 'opção' : 'opções'}</span>`;
         }
         previewSaboresHtml += '</div>';
       }
@@ -291,6 +292,8 @@ async function abrirModalProduto(id) {
 
   const elQtd = document.getElementById('modal-qtd-display');
   if (elQtd) elQtd.innerText = '1';
+  const elObs = document.getElementById('modal-observacoes');
+  if (elObs) elObs.value = '';
 
   atualizarSubtotalModal();
   
@@ -686,6 +689,8 @@ function confirmarAdicaoCarrinho() {
       }
     }
   }
+  const observacoes = (document.getElementById('modal-observacoes')?.value || '').trim().slice(0, 500);
+  if (observacoes) respostasPz.observacoes = observacoes;
   itemCarrinho.personalizacoes = respostasPz;
   
   if (!Array.isArray(carrinho)) carrinho = [];

@@ -533,10 +533,16 @@ assert.ok(
 console.log('    ✅ index.html não carrega scripts de administração no bundle inicial da loja.');
 
 assert.ok(
-  indexHtmlContent.includes('js/admin-loader.js'),
-  '[FALHA] index.html não possui o script admin-loader.js!'
+  !indexHtmlContent.includes('js/admin-loader.js') &&
+  !indexHtmlContent.includes('id="admin-section"') &&
+  !indexHtmlContent.includes('modal-novo-usuario-admin') &&
+  !indexHtmlContent.toLowerCase().includes('onrender.com') &&
+  !indexHtmlContent.includes('Gestão de Usuários') &&
+  !indexHtmlContent.includes('Fluxo de Caixa') &&
+  !indexHtmlContent.includes('Ficha Técnica & CMV'),
+  '[FALHA] index.html (vitrine pública) ainda contém markup/link do painel administrativo!'
 );
-console.log('    ✅ index.html possui admin-loader.js para lazy-loading sob demanda.');
+console.log('    ✅ Vitrine pública sem markup, scripts ou links internos do admin (isolado em admin.html).');
 
 assert.ok(
   fs.existsSync('admin.html') && fs.existsSync('js/admin-loader.js') && fs.existsSync('js/fichatecnica.js'),
@@ -4162,6 +4168,133 @@ assert.ok(
 );
 console.log('    ✅ PERS13 aprovado: KDS fail-closed bloqueia transição produtiva de briefing pendente com auditoria e suporte a ajustes.');
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–44 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// FASE 45: Auditoria da vitrine + frete por distância (2026-12-24)
+console.log('\n🧭 FASE 45: Vitrine isolada, checkout pt-BR e frete por distância...');
+{
+  const index45 = fs.readFileSync('index.html', 'utf-8');
+  const pedidos45 = fs.readFileSync('js/pedidos.js', 'utf-8');
+  const app45 = fs.readFileSync('js/app.js', 'utf-8');
+  const produtos45 = fs.readFileSync('js/produtos.js', 'utf-8');
+  const m052 = fs.readFileSync('supabase/migrations/052_frete_por_distancia_e_observacoes.sql', 'utf-8');
+
+  assert.ok(
+    index45.includes('rel="canonical" href="https://www.lunocadoceria.com.br/"') &&
+    index45.includes('property="og:url" content="https://www.lunocadoceria.com.br/"') &&
+    index45.includes('property="og:image" content="https://www.lunocadoceria.com.br/img/brownie.jpg"') &&
+    index45.includes('Segunda a sábado, 9h às 16h (exceto feriados, inclusive municipais)') &&
+    index45.includes('https://www.instagram.com/lunocadoceria/') &&
+    index45.includes('Cancelamento:</strong> até 2 dias antes da encomenda') &&
+    index45.includes('id="modal-observacoes"') &&
+    !index45.includes('<img id="modal-img" src=""'),
+    '[FALHA FASE45] SEO/confiança/observações da vitrine incompletos!'
+  );
+
+  assert.ok(
+    pedidos45.includes('let modalidadePedidoAtual = null') &&
+    pedidos45.includes("fetch('/api/frete'") &&
+    app45.includes('function parseDataPedidoBR') &&
+    app45.includes('function mascaraDataPedido') &&
+    produtos45.includes("restantes === 1 ? 'opção' : 'opções'") &&
+    produtos45.includes('respostasPz.observacoes'),
+    '[FALHA FASE45] Checkout sem modalidade inicial neutra, frete, data pt-BR, plural ou observações!'
+  );
+
+  assert.ok(
+    m052.includes('p_taxa_entrega IN (10.00, 15.00, 20.00, 25.00, 30.00)') &&
+    m052.includes("'TAXA_ENTREGA_INVALIDA'") &&
+    m052.includes("'observacoes'") &&
+    fs.readFileSync('sql/install.sql', 'utf-8').includes('052_frete_por_distancia_e_observacoes.sql'),
+    '[FALHA FASE45] Migration 052 (faixas de frete + observações) ausente ou fora dos SQL gerados!'
+  );
+
+  const frete = await import('./functions/api/frete.js');
+  // Fator de correção 1,25 (decisão do Narjan): faixas sobre a distância
+  // estimada de rota = linha reta × 1,25. Fronteiras em reta: 3,2/6,4/9,6/12,8/16.
+  assert.strictEqual(frete.FATOR_CORRECAO_ROTA, 1.25,
+    '[FALHA FASE45] Fator de correção de rota deveria ser 1,25!');
+  const fronteirasReta = [
+    [0, 10], [3.20, 10], [3.21, 15], [6.40, 15], [6.41, 20], [9.60, 20],
+    [9.61, 25], [12.80, 25], [12.81, 30], [16.00, 30], [16.01, null], [35, null],
+    [3.56, 15], // Valentina (reta) -> rota estimada 4,45 km
+    [7.53, 20]  // Bancários (reta) -> rota estimada 9,41 km
+  ];
+  for (const [km, esperado] of fronteirasReta) {
+    assert.strictEqual(frete.taxaPorDistanciaRetaKm(km), esperado,
+      `[FALHA FASE45] Frete em ${km} km de reta deveria ser ${esperado}, veio ${frete.taxaPorDistanciaRetaKm(km)}`);
+  }
+  assert.ok(
+    index45.includes('distância estimada de rota') &&
+    pedidos45.includes('distância estimada de rota') &&
+    !index45.includes('raio a partir da loja') &&
+    !pedidos45.includes('linha reta'),
+    '[FALHA FASE45] Texto do cliente deveria dizer "distância estimada de rota", sem linha reta/raio!'
+  );
+  const distMesmoPonto = frete.distanciaEntreKm({ lat: -7.16, lon: -34.85 }, { lat: -7.16, lon: -34.85 });
+  assert.ok(distMesmoPonto < 0.001, '[FALHA FASE45] Haversine do mesmo ponto deveria ser ~0!');
+  console.log('    ✅ FASE 45 aprovada: vitrine isolada, frete com fator 1,25 (fronteiras em reta 3,2/6,4/9,6/12,8/16 km) e sem entrega acima de 20 km de rota estimada.');
+}
+
+
+// FASE 46: Admin sem trava de distância + cotação de frete no admin (2026-12-24)
+console.log('\n🧭 FASE 46: Admin cota pela /api/frete, override livre e >20 km sem bloqueio...');
+{
+  const adminHtml46 = fs.readFileSync('admin.html', 'utf-8');
+  const adminOp46 = fs.readFileSync('js/admin-operacao.js', 'utf-8');
+  const pedidos46 = fs.readFileSync('js/pedidos.js', 'utf-8');
+  const m05246 = fs.readFileSync('supabase/migrations/052_frete_por_distancia_e_observacoes.sql', 'utf-8');
+
+  // Admin reutiliza a MESMA Function/regra da vitrine (sem duplicar faixas).
+  assert.ok(
+    adminOp46.includes('async function cotarFreteNovaEncomenda') &&
+    adminOp46.includes("fetch('/api/frete'") &&
+    adminHtml46.includes('id="nova-enc-cep"') &&
+    adminHtml46.includes('id="nova-enc-frete-status"') &&
+    adminHtml46.includes('cotarFreteNovaEncomenda(true)'),
+    '[FALHA FASE46] Admin deveria cotar o frete pela mesma /api/frete da vitrine!'
+  );
+
+  // Taxa cotada preenche, mas é editável (override manual preservado).
+  assert.ok(
+    adminHtml46.includes('Taxa de Entrega (R$) — livre/editável') &&
+    adminHtml46.includes("this.dataset.manual='1'") &&
+    adminOp46.includes('manterManual') &&
+    adminOp46.includes('Taxa manual mantida (override do administrador)'),
+    '[FALHA FASE46] Taxa do admin deveria ser preenchida pela cotação e editável (override)!'
+  );
+
+  // >20 km e falha de cotação NÃO bloqueiam o admin; taxa manual.
+  assert.ok(
+    adminOp46.includes('acima dos 20 km da vitrine') &&
+    adminOp46.includes('o pedido não é bloqueado: defina a taxa de entrega manualmente') &&
+    adminOp46.includes('o lançamento não fica travado') &&
+    adminHtml46.includes('qualquer localidade') &&
+    adminOp46.includes("rpc('criar_encomenda_admin'"),
+    '[FALHA FASE46] Admin deveria aceitar qualquer endereço (>20 km inclusive) com taxa manual!'
+  );
+
+  // Banco: caminho do admin separado e livre; vitrine restrita às faixas.
+  assert.ok(
+    m05246.includes('CREATE OR REPLACE FUNCTION public.validar_modalidade_frete') &&
+    m05246.includes('Qualquer localidade é aceita no admin') &&
+    m05246.includes('ELSE ROUND(p_taxa_informada, 2)') &&
+    m05246.includes('OPERATOR_FREE_SHIPPING_NOT_ALLOWED') &&
+    m05246.includes('p_taxa_entrega IN (10.00, 15.00, 20.00, 25.00, 30.00)'),
+    '[FALHA FASE46] Migration 052 deveria liberar endereço/taxa no admin e manter faixas na vitrine!'
+  );
+
+  // Vitrine continua bloqueando acima de 20 km estimados.
+  const frete46 = await import('./functions/api/frete.js');
+  assert.strictEqual(frete46.taxaPorDistanciaKm(20), 30,
+    '[FALHA FASE46] Vitrine: 20 km estimados deveria ser R$ 30!');
+  assert.strictEqual(frete46.taxaPorDistanciaKm(20.01), null,
+    '[FALHA FASE46] Vitrine: acima de 20 km estimados deveria bloquear (null)!');
+  assert.ok(
+    pedidos46.includes("freteCotacao = { status: 'fora'"),
+    '[FALHA FASE46] Checkout da vitrine deveria manter o estado fora de área!'
+  );
+  console.log('    ✅ FASE 46 aprovada: admin cota pela mesma /api/frete, override livre, >20 km sem bloqueio no admin e bloqueado na vitrine.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–46 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 

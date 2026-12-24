@@ -1346,7 +1346,7 @@
           </div>
           <div class="form-group">
             <label style="font-size:12px; font-weight:600;">Modalidade</label>
-            <select id="nova-enc-modalidade" onchange="calcularTotaisNovaEncomenda()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+            <select id="nova-enc-modalidade" onchange="calcularTotaisNovaEncomenda(); cotarFreteNovaEncomenda()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
               <option value="retirada" selected>Retirada no Balcão (Taxa R$ 0,00)</option>
               <option value="entrega">Entrega em Domicílio</option>
             </select>
@@ -1362,10 +1362,19 @@
             <input type="time" id="nova-enc-hora-entrega" value="14:00" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label style="font-size:12px; font-weight:600;">Endereço de Entrega (se aplicável)</label>
-          <textarea id="nova-enc-endereco" rows="2" placeholder="Rua, número, complemento, bairro..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;"></textarea>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-size:12px; font-weight:600;">Endereço de Entrega (qualquer localidade)</label>
+          <textarea id="nova-enc-endereco" rows="2" onchange="cotarFreteNovaEncomenda()" placeholder="Rua, número, complemento, bairro, cidade..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;"></textarea>
+          <small style="display:block; font-size:11px; color:#64748b; margin-top:3px;">No admin não há trava de distância: qualquer endereço pode ser lançado (ex.: Cabedelo). A cotação abaixo só sugere a taxa.</small>
         </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:flex-end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label style="font-size:12px; font-weight:600;">CEP (para cotar o frete)</label>
+            <input type="text" inputmode="numeric" id="nova-enc-cep" maxlength="9" onchange="cotarFreteNovaEncomenda()" placeholder="58000-000" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+          </div>
+          <button type="button" id="btn-cotar-frete-nova-enc" onclick="cotarFreteNovaEncomenda(true)" style="padding:9px 14px; border-radius:8px; background:#fff; color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-size:12px; font-weight:600; height:37px;">Calcular frete</button>
+        </div>
+        <small id="nova-enc-frete-status" style="display:block; font-size:11px; color:#64748b; margin-top:6px;"></small>
       </div>
 
       <!-- Seção: Seleção de Itens & Opções do Catálogo -->
@@ -1395,8 +1404,9 @@
         <h4 style="margin:0 0 10px 0; font-size:13px; color:#334155; text-transform:uppercase; letter-spacing:0.5px;">4. Financeiro & Sinal</h4>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
           <div class="form-group">
-            <label style="font-size:12px; font-weight:600;">Taxa de Entrega (R$)</label>
-            <input type="number" inputmode="decimal" step="0.01" id="nova-enc-taxa" value="0.00" oninput="calcularTotaisNovaEncomenda()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+            <label style="font-size:12px; font-weight:600;">Taxa de Entrega (R$) — livre/editável</label>
+            <input type="number" inputmode="decimal" step="0.01" min="0" id="nova-enc-taxa" value="0.00" oninput="this.dataset.manual='1'; calcularTotaisNovaEncomenda()" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+            <small style="display:block; font-size:11px; color:#64748b; margin-top:3px;">Preenchida pela cotação, mas o administrador pode alterar para qualquer valor.</small>
           </div>
           <div class="form-group">
             <label style="font-size:12px; font-weight:600;">Desconto Comercial (R$)</label>

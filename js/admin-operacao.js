@@ -407,6 +407,7 @@ function obterRotuloBotaoAvanco(st) {
 // 4. FLUXO "+ NOVA ENCOMENDA RÁPIDA" (BALCÃO / WHATSAPP / TELEFONE)
 // --------------------------------------------------------------------------
 let configOperacaoCache = null;
+let freteAdminEnderecoCotado = '';
 async function carregarConfigOperacao() {
   if (configOperacaoCache) return configOperacaoCache;
   try {
@@ -433,7 +434,14 @@ async function abrirModalNovaEncomenda() {
   document.getElementById('nova-enc-hora-entrega').value = '14:00';
   document.getElementById('nova-enc-modalidade').value = 'retirada';
   document.getElementById('nova-enc-endereco').value = '';
-  document.getElementById('nova-enc-taxa').value = '0.00';
+  const cepNovaEnc = document.getElementById('nova-enc-cep');
+  if (cepNovaEnc) cepNovaEnc.value = '';
+  const statusFreteNovaEnc = document.getElementById('nova-enc-frete-status');
+  if (statusFreteNovaEnc) statusFreteNovaEnc.innerText = '';
+  freteAdminEnderecoCotado = '';
+  const taxaNovaEnc = document.getElementById('nova-enc-taxa');
+  taxaNovaEnc.value = '0.00';
+  taxaNovaEnc.dataset.manual = '0';
   document.getElementById('nova-enc-desconto').value = '0.00';
   document.getElementById('nova-enc-motivo-desconto').value = '';
   document.getElementById('nova-enc-sinal-minimo').value = '';
@@ -597,6 +605,77 @@ document.addEventListener('input', (e) => {
   if (e.target && e.target.id === 'nova-enc-sinal-minimo') e.target.dataset.auto = '0';
 });
 
+// Cotação de frete no admin: MESMA Function /api/frete e mesma regra da
+// vitrine (distância estimada de rota = linha reta x 1,25; faixas
+// R$ 10/15/20/25/30 até 20 km estimados). Diferenças do admin: a taxa
+// cotada só PREENCHE o campo (continua editável/override manual) e endereço
+// acima de 20 km ou não localizado NÃO bloqueia o lançamento — o
+// administrador define a taxa manualmente (ex.: Cabedelo).
+async function cotarFreteNovaEncomenda(forcar) {
+  const statusEl = document.getElementById('nova-enc-frete-status');
+  const taxaInput = document.getElementById('nova-enc-taxa');
+  const modalidade = document.getElementById('nova-enc-modalidade')?.value || 'retirada';
+  if (modalidade !== 'entrega') {
+    if (statusEl) statusEl.innerText = '';
+    return;
+  }
+
+  const endereco = (document.getElementById('nova-enc-endereco')?.value || '').trim();
+  const cep = (document.getElementById('nova-enc-cep')?.value || '').replace(/\D/g, '');
+  if (endereco.length < 8 && cep.length !== 8) {
+    if (statusEl) statusEl.innerText = 'Informe o endereço e/ou o CEP para cotar o frete (ou defina a taxa manualmente abaixo).';
+    return;
+  }
+
+  const chaveEndereco = endereco.toLowerCase() + '|' + cep;
+  const enderecoMudou = chaveEndereco !== freteAdminEnderecoCotado;
+  const btn = document.getElementById('btn-cotar-frete-nova-enc');
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.innerText = 'Calculando a entrega pelo endereço...';
+
+  try {
+    const res = await fetch('/api/frete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cep, rua: endereco, numero: '' })
+    });
+    const dados = await res.json().catch(() => null);
+
+    if (res.ok && dados && dados.success && dados.entregavel) {
+      freteAdminEnderecoCotado = chaveEndereco;
+      const manterManual = !forcar && !enderecoMudou && taxaInput && taxaInput.dataset.manual === '1';
+      if (taxaInput && !manterManual) {
+        taxaInput.value = Number(dados.taxa).toFixed(2);
+        taxaInput.dataset.manual = '0';
+      }
+      if (statusEl) {
+        statusEl.innerText = (dados.mensagem || '') +
+          (manterManual ? ' Taxa manual mantida (override do administrador).' : ' Taxa preenchida pela cotação e editável.');
+      }
+    } else if (res.ok && dados && dados.success && !dados.entregavel) {
+      // Acima de 20 km estimados: no admin NÃO bloqueia (ex.: Cabedelo).
+      freteAdminEnderecoCotado = chaveEndereco;
+      if (taxaInput && enderecoMudou && taxaInput.dataset.manual !== '1') taxaInput.value = '0.00';
+      const dist = Number(dados.distanciaKm).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (statusEl) {
+        statusEl.innerText = `Distância estimada de rota de ${dist} km da loja (acima dos 20 km da vitrine). No admin o pedido não é bloqueado: defina a taxa de entrega manualmente.`;
+      }
+    } else {
+      if (taxaInput && enderecoMudou && taxaInput.dataset.manual !== '1') taxaInput.value = '0.00';
+      if (statusEl) {
+        statusEl.innerText = 'Não conseguimos localizar/cotar este endereço. Confira o endereço/CEP ou defina a taxa manualmente — o lançamento não fica travado.';
+      }
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.innerText = 'Não conseguimos cotar o frete agora. Defina a taxa manualmente — o lançamento não fica travado.';
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+    calcularTotaisNovaEncomenda();
+  }
+}
+
 function calcularTotaisNovaEncomenda() {
   let subtotal = 0;
   carrinhoNovaEncomendaItens.forEach(it => {
@@ -711,6 +790,28 @@ async function submeterNovaEncomendaAdmin() {
       }
     }
 
+    // Entrega no admin: qualquer endereço/localidade, sem trava de
+    // distância ou faixa. A taxa é a digitada (cotada ou override manual).
+    const modalidadeNovaEnc = document.getElementById('nova-enc-modalidade').value;
+    const enderecoNovaEnc = document.getElementById('nova-enc-endereco').value.trim();
+    const cepNovaEnc = (document.getElementById('nova-enc-cep')?.value || '').replace(/\D/g, '');
+    const taxaNovaEnc = parseFloat(document.getElementById('nova-enc-taxa').value || 0);
+    if (modalidadeNovaEnc === 'entrega') {
+      if (enderecoNovaEnc.length < 5) {
+        throw new Error('Para entrega, informe o endereço completo (qualquer localidade é aceita no admin).');
+      }
+      if (!Number.isFinite(taxaNovaEnc) || taxaNovaEnc < 0) {
+        throw new Error('Informe uma taxa de entrega válida (R$ 0,00 ou mais).');
+      }
+      if (taxaNovaEnc === 0 && !isAdminSubmit) {
+        throw new Error('Frete grátis é restrito ao administrador. Cote o frete pelo endereço/CEP ou informe a taxa manualmente.');
+      }
+    }
+    const enderecoFinalNovaEnc = modalidadeNovaEnc === 'entrega'
+      ? enderecoNovaEnc + (cepNovaEnc.length === 8 && !enderecoNovaEnc.includes(cepNovaEnc)
+          ? ` - CEP ${cepNovaEnc.slice(0, 5)}-${cepNovaEnc.slice(5)}` : '')
+      : (enderecoNovaEnc || null);
+
     const payload = {
       p_cliente_id: document.getElementById('nova-enc-cliente-id').value || null,
       p_cliente_nome: document.getElementById('nova-enc-cliente-nome').value.trim(),
@@ -719,10 +820,10 @@ async function submeterNovaEncomendaAdmin() {
       p_canal: document.getElementById('nova-enc-canal').value,
       p_data_entrega: document.getElementById('nova-enc-data-entrega').value,
       p_hora_entrega: document.getElementById('nova-enc-hora-entrega').value || null,
-      p_modalidade: document.getElementById('nova-enc-modalidade').value,
-      p_endereco_entrega: document.getElementById('nova-enc-endereco').value.trim() || null,
+      p_modalidade: modalidadeNovaEnc,
+      p_endereco_entrega: enderecoFinalNovaEnc,
       p_itens: carrinhoNovaEncomendaItens,
-      p_taxa_entrega: parseFloat(document.getElementById('nova-enc-taxa').value || 0),
+      p_taxa_entrega: modalidadeNovaEnc === 'retirada' ? 0 : taxaNovaEnc,
       p_desconto: parseFloat(document.getElementById('nova-enc-desconto').value || 0),
       p_motivo_desconto: document.getElementById('nova-enc-motivo-desconto').value.trim() || null,
       // Operador: não envia sinal mínimo (servidor aplica o padrão). Admin: envia o valor editado.

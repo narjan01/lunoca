@@ -21,20 +21,21 @@
 
   <!-- Open Graph / Redes Sociais (WhatsApp, Instagram, Facebook) -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://lunocadoceria.com.br/">
+  <meta property="og:url" content="https://www.lunocadoceria.com.br/">
   <meta property="og:title" content="Lunoca Doceria | Doces Artesanais & Encomendas">
   <meta property="og:description" content="Encomende bolos, brigadeiros gourmet, centos de doces e brownies feitos com amor. Peça online com entrega ou retirada e pague com PIX ou Cartão.">
-  <meta property="og:image" content="https://lunocadoceria.com.br/img/logo.jpg">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
+  <meta property="og:image" content="https://www.lunocadoceria.com.br/img/brownie.jpg">
+  <meta property="og:image:width" content="769">
+  <meta property="og:image:height" content="561">
+  <meta property="og:image:alt" content="Brownie artesanal da Lunoca Doceria">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Lunoca Doceria">
 
   <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lunoca Doceria | Doces Artesanais & Encomendas">
   <meta name="twitter:description" content="Encomende bolos, brigadeiros gourmet e brownies artesanais online.">
-  <meta name="twitter:image" content="https://lunocadoceria.com.br/img/logo.jpg">
+  <meta name="twitter:image" content="https://www.lunocadoceria.com.br/img/brownie.jpg">
 
   <!-- Preconnect & CDNs -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +45,7 @@
   <!-- Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=3.3.0">
+  <link rel="stylesheet" href="css/style.css?v=20261224.1">
 
   <!-- Schema.org JSON-LD para Google (Bakery) -->
   <script type="application/ld+json">
@@ -52,7 +53,15 @@
     "@context": "https://schema.org",
     "@type": "Bakery",
     "name": "Lunoca Doceria",
-    "image": "https://lunocadoceria.com.br/img/logo.jpg",
+    "image": "https://www.lunocadoceria.com.br/img/brownie.jpg",
+    "logo": "https://www.lunocadoceria.com.br/img/logo.jpg",
+    "sameAs": ["https://www.instagram.com/lunocadoceria/"],
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "09:00",
+      "closes": "16:00"
+    },
     "description": "Doceria artesanal especializada em bolos, brigadeiros gourmet, centos de doces e brownies com encomenda online.",
     "url": "https://www.lunocadoceria.com.br/",
     "telephone": "+55 83 99636-4748",
@@ -137,20 +146,23 @@
           <div class="hero-benefit-item"><i class="fa-solid fa-shield-heart"></i> 100% Artesanal</div>
           <div class="hero-benefit-item"><i class="fa-brands fa-pix" style="color: #0d9488;"></i> PIX ou Cartão até 12x</div>
         </div>
+        <button type="button" class="hero-cta" onclick="document.getElementById('cardapio')?.scrollIntoView({behavior:'smooth', block:'start'})">Ver cardápio <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
       </div>
 
       <!-- Informações essenciais da encomenda -->
       <div class="store-info-strip" aria-label="Informações de entrega e prazo">
-        <span><i class="fa-solid fa-motorcycle"></i> Entrega <strong>R$ 10,00</strong></span>
+        <span><i class="fa-solid fa-motorcycle"></i> Entrega <strong>a partir de R$ 10,00</strong> (até 20 km)</span>
         <span><i class="fa-solid fa-store"></i> Retirada <strong>grátis</strong></span>
         <span><i class="fa-regular fa-calendar"></i> Prazo mínimo <strong>2 dias úteis</strong></span>
         <span><i class="fa-brands fa-pix"></i> Pix ou cartão</span>
-        <span><i class="fa-solid fa-location-dot"></i> <a href="https://www.google.com/maps/search/?api=1&query=R.+Maria+Gon%C3%A7alves+Barbosa+39+Gramame+Jo%C3%A3o+Pessoa+PB+58069-623" target="_blank" rel="noopener" style="color:inherit;">R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB</a></span>
+        <span class="info-wide"><i class="fa-regular fa-clock"></i> Segunda a sábado, 9h às 16h (exceto feriados, inclusive municipais)</span>
+        <span class="info-wide"><i class="fa-solid fa-location-dot"></i> <a href="https://www.google.com/maps/search/?api=1&query=R.+Maria+Gon%C3%A7alves+Barbosa+39+Gramame+Jo%C3%A3o+Pessoa+PB+58069-623" target="_blank" rel="noopener" style="color:inherit;">R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB</a></span>
         <span><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/5583996364748" target="_blank" rel="noopener" style="color:inherit;">(83) 99636-4748</a></span>
+        <span><i class="fa-brands fa-instagram"></i> <a href="https://www.instagram.com/lunocadoceria/" target="_blank" rel="noopener" style="color:inherit;">@lunocadoceria</a></span>
       </div>
 
       <!-- Barra de Busca & Filtros por Categoria -->
-      <div class="store-controls-wrapper">
+      <div class="store-controls-wrapper" id="cardapio">
         <div class="store-search-box">
           <i class="fa-solid fa-magnifying-glass store-search-icon"></i>
           <input type="text" id="store-search-input" placeholder="Buscar bolo, brigadeiro, brownie..." oninput="filtrarProdutosPorBuscaECategoria()">
@@ -202,12 +214,16 @@
         <address class="store-footer-info">
           <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <a href="https://www.google.com/maps/search/?api=1&query=R.+Maria+Gon%C3%A7alves+Barbosa+39+Gramame+Jo%C3%A3o+Pessoa+PB+58069-623" target="_blank" rel="noopener">R. Maria Gonçalves Barbosa, 39 — Gramame, João Pessoa/PB, 58069-623</a></span>
           <span><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="https://wa.me/5583996364748" target="_blank" rel="noopener">(83) 99636-4748</a></span>
+          <span><i class="fa-brands fa-instagram" aria-hidden="true"></i> <a href="https://www.instagram.com/lunocadoceria/" target="_blank" rel="noopener">@lunocadoceria</a></span>
+          <span><i class="fa-regular fa-clock" aria-hidden="true"></i> Segunda a sábado, 9h às 16h (exceto feriados, inclusive municipais)</span>
         </address>
         <ul class="store-footer-rules">
           <li><i class="fa-regular fa-calendar" aria-hidden="true"></i> Encomendas com prazo mínimo de 2 dias úteis</li>
-          <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Entrega R$ 10,00</li>
+          <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Entrega por distância estimada de rota: até 4 km R$ 10,00 · até 8 km R$ 15,00 · até 12 km R$ 20,00 · até 16 km R$ 25,00 · até 20 km R$ 30,00. Acima de 20 km de distância estimada de rota não entregamos nesta localidade.</li>
           <li><i class="fa-solid fa-store" aria-hidden="true"></i> Retirada grátis no endereço acima</li>
           <li><i class="fa-brands fa-pix" aria-hidden="true"></i> Pagamento via Pix ou cartão</li>
+          <li><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i> Cancelamento: até 2 dias antes da encomenda; devolução do dinheiro em até 15 dias após o contato pelo canal oficial.</li>
+          <li><i class="fa-solid fa-lock" aria-hidden="true"></i> Privacidade: o CPF é solicitado porque o Mercado Pago exige o CPF do pagador para gerar o Pix ou processar o cartão.</li>
         </ul>
         <p class="store-footer-copy">© <span id="store-footer-year"></span> Lunoca Doceria. Todos os direitos reservados.</p>
       </footer>
@@ -263,8 +279,12 @@
         </h3>
         <div id="itens-carrinho"></div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 13px; color: #64748b;">
+          <span>Subtotal:</span>
+          <strong id="subtotal-carrinho" style="color: var(--text-dark);">R$ 0,00</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: #64748b;">
           <span>Taxa de Entrega:</span>
-          <strong id="taxa-entrega-display" style="color: var(--text-dark);">R$ 10,00</strong>
+          <strong id="taxa-entrega-display" style="color: var(--text-dark);">Calculada pelo endereço</strong>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 2px solid #f1f5f9;">
           <span style="font-size: 14px; color: #64748b; font-weight: 600;">Total a Pagar:</span>
@@ -293,7 +313,7 @@
           <div class="form-group">
             <label for="checkout-cpf"><i class="fa-solid fa-id-card"></i> CPF do Titular <span style="color:red;">*</span></label>
             <input type="text" id="checkout-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)" required>
-            <span style="font-size:11px; color:#666;">O Mercado Pago exige o CPF do pagador para gerar o Pix ou processar o cartão.</span>
+            <span style="font-size:11px; color:#666;">Privacidade: o Mercado Pago exige o CPF do pagador para gerar o Pix ou processar o cartão.</span>
           </div>
         </div>
 
@@ -306,7 +326,7 @@
         <div class="form-group">
           <label><i class="fa-solid fa-truck-ramp-box"></i> Modalidade de Recebimento</label>
           <div class="delivery-options-toggle">
-            <button type="button" class="btn-toggle-modalidade active" id="btn-modalidade-entrega" onclick="selecionarModalidade('entrega')">
+            <button type="button" class="btn-toggle-modalidade" id="btn-modalidade-entrega" onclick="selecionarModalidade('entrega')">
               <i class="fa-solid fa-motorcycle"></i> Entrega em Domicílio
             </button>
             <button type="button" class="btn-toggle-modalidade" id="btn-modalidade-retirada" onclick="selecionarModalidade('retirada')">
@@ -317,27 +337,27 @@
 
         <div class="form-group">
           <label id="label-data-pedido" for="data-pedido"><i class="fa-regular fa-calendar"></i> Data de Entrega (Mínimo 2 dias úteis)</label>
-          <input type="date" id="data-pedido" required>
+          <input type="text" id="data-pedido" required inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" oninput="if(typeof mascaraDataPedido==='function')mascaraDataPedido(this)" aria-describedby="data-pedido-ajuda">
           <span id="data-pedido-ajuda" style="font-size:11px; color:#666;">Encomendas com pelo menos 2 dias úteis de antecedência.</span>
         </div>
 
         <!-- Container do Endereco (oculta em caso de retirada) -->
-        <div id="campo-endereco-container">
+        <div id="campo-endereco-container" style="display:none;">
           <div class="form-group">
             <label for="checkout-cep"><i class="fa-solid fa-map-pin"></i> CEP <span style="font-weight:normal; color:#888; font-size:11px;">(Preenchimento automático)</span></label>
             <div style="display:flex; gap:8px;">
-              <input type="text" id="checkout-cep" placeholder="00000-000" maxlength="9" autocomplete="postal-code" inputmode="numeric" onblur="if(typeof buscarCepCheckout==='function')buscarCepCheckout()">
+              <input type="text" id="checkout-cep" placeholder="00000-000" maxlength="9" autocomplete="postal-code" inputmode="numeric" onblur="if(typeof buscarCepCheckout==='function')buscarCepCheckout()" oninput="if(typeof invalidarFreteCheckout==='function')invalidarFreteCheckout()">
               <button type="button" class="btn-outline" onclick="if(typeof buscarCepCheckout==='function')buscarCepCheckout()" style="padding:0 12px; font-size:12px; white-space:nowrap;"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
             </div>
           </div>
           <div class="form-group">
             <label for="checkout-rua"><i class="fa-solid fa-location-dot"></i> Rua / Logradouro / Bairro</label>
-            <input type="text" id="checkout-rua" placeholder="Ex: Rua das Flores, 123 - Centro" autocomplete="street-address">
+            <input type="text" id="checkout-rua" placeholder="Ex: Rua das Flores - Centro, João Pessoa/PB" autocomplete="street-address" oninput="if(typeof invalidarFreteCheckout==='function')invalidarFreteCheckout(true)">
           </div>
           <div class="row-2">
             <div class="form-group">
               <label for="checkout-numero">Número</label>
-              <input type="text" id="checkout-numero" placeholder="123" inputmode="numeric">
+              <input type="text" id="checkout-numero" placeholder="123" inputmode="numeric" oninput="if(typeof invalidarFreteCheckout==='function')invalidarFreteCheckout(true)">
             </div>
             <div class="form-group">
               <label for="checkout-complemento">Complemento</label>
@@ -345,6 +365,10 @@
             </div>
           </div>
           <input type="hidden" id="endereco-checkout">
+          <div id="frete-status" class="frete-status" role="status" aria-live="polite">
+            Informe o CEP e o endereço para calcular a entrega. Entregamos até 20 km de distância estimada de rota da loja: até 4 km R$ 10,00; depois, +R$ 5,00 a cada 4 km (máximo de R$ 30,00).
+          </div>
+          <button type="button" class="btn-outline" id="btn-calcular-frete" onclick="if(typeof calcularFreteCheckout==='function')calcularFreteCheckout()" style="width:100%; margin-top:8px; min-height:44px;">Calcular entrega</button>
         </div>
 
         <div id="aviso-retirada-balcao" style="display: none; padding: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; font-size: 13px; color: #065f46; margin-bottom: 15px;">
@@ -363,6 +387,9 @@
             <option value="cartao">Cartão de crédito (até 12x)</option>
           </select>
         </div>
+        <p style="font-size:12px; color:#666; line-height:1.5; margin:14px 0 0;">
+          <strong>Cancelamento:</strong> até 2 dias antes da encomenda, com devolução do dinheiro em até 15 dias após o contato pelo canal oficial.
+        </p>
         <div style="display: flex; gap: 10px; margin-top: 15px;">
           <button type="button" class="btn-outline" style="flex: 1;" onclick="mostrarTela('menu-section')">Voltar</button>
           <button type="button" id="btn-confirmar-checkout" style="flex: 2;" onclick="enviarPedido()"><i class="fa-solid fa-check"></i> Confirmar Pedido</button>
@@ -370,682 +397,14 @@
       </div>
     </div>
 
-    <div id="admin-section" class="screen">
-      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div>
-          <strong style="color:#166534; font-size:15px; display:flex; align-items:center; gap:8px;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Painel Administrativo Novo
-          </strong>
-          <span style="font-size:13px; color:#15803d;">Acesse a interface completa dedicada com Dashboard Diário, Gestão de Orçamentos e WhatsApp.</span>
-        </div>
-        <a href="admin.html" class="btn-primary" style="padding:10px 18px; font-size:13px; font-weight:700; border-radius:10px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Acessar admin.html
-        </a>
-      </div>
-      <h2 style="margin-top:0;"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--primary)"></i> Painel de Controle</h2>
-      <div class="admin-nav">
-        <button id="tab-btn-pedidos" class="active" onclick="mudarTabAdmin('pedidos')"><i class="fa-solid fa-receipt"></i> Pedidos</button>
-        <button id="tab-btn-calendario" onclick="mudarTabAdmin('calendario')"><i class="fa-regular fa-calendar-days"></i> Calendário</button>
-        <button id="tab-btn-produtos" onclick="mudarTabAdmin('produtos')"><i class="fa-solid fa-box"></i> Produtos</button>
-        <button id="tab-btn-estoque" onclick="mudarTabAdmin('estoque')"><i class="fa-solid fa-boxes-stacked"></i> Estoque</button>
-        <button id="tab-btn-fichatecnica" onclick="mudarTabAdmin('fichatecnica')"><i class="fa-solid fa-mortar-pestle"></i> Ficha Técnica & CMV</button>
-        <button id="tab-btn-financeiro" onclick="mudarTabAdmin('financeiro')"><i class="fa-solid fa-chart-line"></i> Financeiro</button>
-        <button id="tab-btn-usuarios" onclick="mudarTabAdmin('usuarios')"><i class="fa-solid fa-users"></i> Usuários</button>
-        <button id="tab-btn-pagamentos" onclick="mudarTabAdmin('pagamentos')"><i class="fa-solid fa-credit-card"></i> Mercado Pago</button>
-        <button id="tab-btn-whatsapp" onclick="mudarTabAdmin('whatsapp')"><i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> WhatsApp</button>
-      </div>
-      <div id="admin-tab-pedidos" class="admin-tab active">
-        <button onclick="carregarPedidosAdmin()" style="width: 100%; margin-bottom: 15px;" class="btn-outline"><i class="fa-solid fa-rotate-right"></i> Atualizar Pedidos</button>
-        <div id="lista-pedidos-admin"></div>
-      </div>
-      <div id="admin-tab-calendario" class="admin-tab">
-        <div class="calendar-header">
-          <button class="btn-outline" style="padding: 8px 15px;" onclick="mudarMes(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-          <h3 id="mes-ano-atual" style="margin: 0; font-size: 16px;">Mês Ano</h3>
-          <button class="btn-outline" style="padding: 8px 15px;" onclick="mudarMes(1)"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-        <table class="calendar" id="calendario-encomendas">
-          <thead><tr><th>D</th><th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th><th>S</th></tr></thead>
-          <tbody id="calendario-corpo"></tbody>
-        </table>
-        <div id="detalhes-dia-calendario" style="margin-top: 15px;"></div>
-      </div>
-      <div id="admin-tab-produtos" class="admin-tab">
-        <div class="panel-card" style="flex-direction: column; align-items: stretch;">
-          <h3 style="margin-top:0;"><i class="fa-solid fa-pen-to-square"></i> Gerenciar Produto</h3>
-          <input type="hidden" id="prod-id">
-          <div class="form-group"><label>Nome do Doce</label><input type="text" id="prod-nome"></div>
-          <div class="form-group"><label>Preço (R$)</label><input type="number" step="0.01" id="prod-preco"></div>
-          <div class="form-group">
-            <label>Descrição (Com quebras de linha e Emojis)</label>
-            <textarea id="prod-desc" rows="4" placeholder="Cole aqui sua descrição rica..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Variações de Sabor <span style="font-weight:normal; color:#888;">(Separe por vírgula)</span></label>
-            <input type="text" id="prod-opcoes" placeholder="Ex: Brigadeiro Branco, Prestígio, Dois Amores">
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <div class="form-group" style="flex: 1; min-width: 140px;">
-              <label><i class="fa-solid fa-boxes-stacked"></i> Estoque Atual (Un)</label>
-              <input type="number" id="prod-estoque-qtd" placeholder="10" value="10" min="0">
-            </div>
-            <div class="form-group" style="flex: 1; min-width: 140px;">
-              <label><i class="fa-solid fa-triangle-exclamation"></i> Alerta Mínimo</label>
-              <input type="number" id="prod-estoque-minimo" placeholder="3" value="3" min="1">
-            </div>
-          </div>
-          <div class="form-group" style="margin-top: -5px; margin-bottom: 8px;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
-              <input type="checkbox" id="prod-controlar-estoque" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
-              Controlar estoque deste doce (desmarque para produção sob encomenda)
-            </label>
-          </div>
-          <div class="form-group" style="margin-top: -5px; margin-bottom: 15px;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: #166534;">
-              <input type="checkbox" id="prod-pronta-entrega" style="width: 18px; height: 18px; accent-color: #166534;">
-              <i class="fa-solid fa-box"></i> Pronta-entrega (dispensa transformação fabril / não entra no KDS)
-            </label>
-          </div>
-          <div class="form-group">
-            <label>Foto do Produto</label>
-            <div class="file-upload-wrapper">
-              <span class="btn-upload" id="lbl-upload"><i class="fa-solid fa-cloud-arrow-up"></i> Escolher foto...</span>
-              <input type="file" id="prod-file" accept="image/*" onchange="prepararUpload(this)">
-            </div>
-            <div id="upload-status" style="font-size: 13px; font-weight: 600; text-align: center; margin-top: 8px;"></div>
-            <input type="hidden" id="prod-img">
-          </div>
-          <div style="display: flex; gap: 10px;">
-            <button onclick="limparFormProduto()" class="btn-outline" style="flex: 1;">Limpar</button>
-            <button onclick="salvarProdutoAdmin()" id="btn-salvar-produto" style="flex: 2;"><i class="fa-solid fa-save"></i> Salvar</button>
-          </div>
-        </div>
-        <h3 style="margin-top: 25px;">Catálogo Atual</h3>
-        <div id="lista-produtos-admin"></div>
-      </div>
-      <div id="admin-tab-usuarios" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-          <div>
-            <h3 style="margin:0; color:var(--text-dark);"><i class="fa-solid fa-users-gear" style="color:var(--primary);"></i> Gestão de Usuários & Acessos</h3>
-            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Gerencie clientes, operadores e administradores da doceria</p>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button onclick="carregarUsuariosAdmin()" class="btn-outline" style="padding:6px 12px; font-size:12px;" title="Atualizar lista">
-              <i class="fa-solid fa-rotate-right"></i> Atualizar
-            </button>
-            <button onclick="abrirModalNovoUsuarioAdmin()" class="btn-primary" style="padding: 7px 14px; font-size: 13px; border-radius: 10px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);">
-              <i class="fa-solid fa-user-plus"></i> Novo Usuário
-            </button>
-          </div>
-        </div>
-
-        <!-- Métricas Rápidas de Usuários -->
-        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
-          <div class="user-metric-card">
-            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Total Contas</div>
-            <div id="metric-users-total" style="font-size: 18px; font-weight: 800; color: var(--text-dark);">0</div>
-          </div>
-          <div class="user-metric-card">
-            <div style="font-size: 11px; color: #0284c7; font-weight: 600;">Operadores</div>
-            <div id="metric-users-operadores" style="font-size: 18px; font-weight: 800; color: #0284c7;">0</div>
-          </div>
-          <div class="user-metric-card">
-            <div style="font-size: 11px; color: #b45309; font-weight: 600;">Admins</div>
-            <div id="metric-users-admins" style="font-size: 18px; font-weight: 800; color: #b45309;">0</div>
-          </div>
-          <div class="user-metric-card">
-            <div style="font-size: 11px; color: #7e22ce; font-weight: 600;">Clientes</div>
-            <div id="metric-users-clientes" style="font-size: 18px; font-weight: 800; color: #7e22ce;">0</div>
-          </div>
-        </div>
-
-        <!-- Controles de Busca e Filtro de Usuários -->
-        <div class="store-controls-wrapper" style="margin-bottom: 16px;">
-          <div class="store-search-box" style="margin-bottom: 10px;">
-            <i class="fa-solid fa-magnifying-glass store-search-icon"></i>
-            <input type="text" id="admin-user-search-input" placeholder="Buscar por nome, email, CPF ou WhatsApp..." oninput="filtrarUsuariosAdminNaTela()">
-            <button id="admin-user-search-clear" class="store-search-clear" onclick="limparBuscaUsuariosAdmin()" aria-label="Limpar">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
-
-          <div class="category-chips-scroll" id="admin-user-filter-chips">
-            <button type="button" class="category-chip active" data-filtro="todos" onclick="selecionarFiltroUsuariosAdmin('todos', this)">
-              <i class="fa-solid fa-users"></i> Todos
-            </button>
-            <button type="button" class="category-chip" data-filtro="cliente" onclick="selecionarFiltroUsuariosAdmin('cliente', this)">
-              <i class="fa-solid fa-user"></i> Clientes
-            </button>
-            <button type="button" class="category-chip" data-filtro="operador" onclick="selecionarFiltroUsuariosAdmin('operador', this)">
-              <i class="fa-solid fa-user-gear"></i> Operadores (Produtos)
-            </button>
-            <button type="button" class="category-chip" data-filtro="admin" onclick="selecionarFiltroUsuariosAdmin('admin', this)">
-              <i class="fa-solid fa-crown" style="color: gold;"></i> Administradores
-            </button>
-            <button type="button" class="category-chip" data-filtro="inativo" onclick="selecionarFiltroUsuariosAdmin('inativo', this)">
-              <i class="fa-solid fa-ban"></i> Desativados
-            </button>
-          </div>
-        </div>
-
-        <!-- Formulário de Edição de Usuário & Nível de Acesso -->
-        <div id="form-user-admin" class="panel-card" style="display:none; flex-direction: column; align-items: stretch; border: 2px solid var(--primary); background: #ffffff; border-radius: 20px; box-shadow: var(--shadow-lg); margin-bottom: 20px; padding: 22px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #f1e9f7; padding-bottom: 10px;">
-            <h3 id="user-form-title" style="margin:0; font-size: 17px; color: var(--text-dark);"><i class="fa-solid fa-user-pen" style="color:var(--primary);"></i> Editar Informações do Usuário</h3>
-            <button type="button" onclick="fecharFormUsuario()" style="background: none; border: none; color: #999; font-size: 18px; cursor: pointer; box-shadow: none; padding: 0;">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-
-          <input type="hidden" id="admin-user-id">
-
-          <div class="row-2">
-            <div class="form-group">
-              <label>Nome Completo</label>
-              <input type="text" id="admin-user-nome" placeholder="Nome do usuário">
-            </div>
-            <div class="form-group">
-              <label>E-mail (Identificação)</label>
-              <input type="text" id="admin-user-email" readonly style="background:#f1f5f9; color:#64748b; cursor:not-allowed;">
-            </div>
-          </div>
-
-          <!-- Nível de Acesso em Destaque -->
-          <div class="form-group" style="background: #faf5ff; border: 1.5px solid #ebdcf7; padding: 14px; border-radius: 14px; margin-bottom: 16px;">
-            <label style="color: var(--primary-dark); font-weight: 700; font-size: 13.5px; margin-bottom: 4px; display: block;">
-              <i class="fa-solid fa-shield-halved"></i> Tipo de Nível de Acesso
-            </label>
-            <p style="margin: 0 0 10px; font-size: 12px; color: var(--text-muted);">
-              Define exatamente os privilégios e telas que este usuário pode acessar.
-            </p>
-            <select id="admin-user-nivel" style="font-weight: 600; font-size: 13.5px; border-color: var(--primary);">
-              <option value="cliente">👤 Cliente — Acesso comum à loja, cardápio, checkout e pedidos pessoais</option>
-              <option value="operador">🛠️ Operador — Acesso restrito ao Painel (Apenas Cadastro e Gestão de Produtos)</option>
-              <option value="admin">👑 Administrador — Acesso irrestrito a todos os módulos, financeiro e configurações</option>
-            </select>
-          </div>
-
-          <div class="row-2">
-            <div class="form-group">
-              <label><i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> WhatsApp / Telefone</label>
-              <input type="text" id="admin-user-telefone" placeholder="(11) 98765-4321" oninput="if(typeof mascaraTelefone==='function')mascaraTelefone(this)">
-            </div>
-            <div class="form-group">
-              <label><i class="fa-solid fa-id-card"></i> CPF</label>
-              <input type="text" id="admin-user-cpf" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)">
-            </div>
-          </div>
-
-          <!-- Endereço do Usuário -->
-          <div style="background: #faf7fc; padding: 12px 14px; border-radius: 14px; border: 1px solid #ebdcf7; margin-bottom: 15px;">
-            <div style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); margin-bottom: 8px;">
-              <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Endereço
-            </div>
-            <div class="row-2">
-              <div class="form-group" style="flex:1;">
-                <label>CEP</label>
-                <input type="text" id="admin-user-cep" placeholder="00000-000" maxlength="9" onblur="buscarCepAdminUsuario()">
-              </div>
-              <div class="form-group" style="flex:2;">
-                <label>Rua / Logradouro</label>
-                <input type="text" id="admin-user-endereco" placeholder="Rua / Avenida">
-              </div>
-            </div>
-            <div class="row-2">
-              <div class="form-group" style="flex:1;">
-                <label>Número</label>
-                <input type="text" id="admin-user-numero" placeholder="Ex: 123">
-              </div>
-              <div class="form-group" style="flex:2;">
-                <label>Complemento</label>
-                <input type="text" id="admin-user-complemento" placeholder="Apto, Casa, Bairro">
-              </div>
-            </div>
-          </div>
-
-          <!-- Status Ativo/Inativo -->
-          <div class="form-group" style="margin-bottom: 16px;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600;">
-              <input type="checkbox" id="admin-user-ativo" checked style="width:18px; height:18px; accent-color:var(--primary);">
-              Conta Ativa (usuário pode fazer login e compras)
-            </label>
-          </div>
-
-          <!-- Redefinição de Senha deste Usuário -->
-          <div style="background: #fff8f6; padding: 14px 16px; border-radius: 14px; border: 1.5px dashed #fca5a5; margin-bottom: 18px;">
-            <div style="font-weight: 700; font-size: 13.5px; color: #991b1b; margin-bottom: 4px;">
-              <i class="fa-solid fa-key"></i> Redefinir Senha de Acesso
-            </div>
-            <p style="margin: 0 0 10px; font-size: 12px; color: #7f1d1d; line-height: 1.4;">
-              Defina uma nova senha para este usuário caso ele tenha esquecido ou precise de primeiro acesso.
-            </p>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-              <div style="flex: 1; min-width: 180px; position: relative;">
-                <input type="password" id="admin-user-nova-senha" placeholder="Digite a nova senha (mín. 6 caracteres)" style="width: 100%; padding-right: 40px; margin: 0;">
-                <button type="button" onclick="toggleVisibilidadeInput('admin-user-nova-senha', this)" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #888; cursor: pointer; padding: 4px; box-shadow: none;" title="Mostrar/Ocultar Senha">
-                  <i class="fa-regular fa-eye"></i>
-                </button>
-              </div>
-              <button type="button" class="btn-outline" onclick="gerarSenhaParaInput('admin-user-nova-senha')" style="padding: 9px 12px; font-size: 12px; white-space: nowrap;" title="Gerar senha aleatória segura">
-                <i class="fa-solid fa-dice"></i> Gerar Senha
-              </button>
-              <button type="button" class="btn-primary" onclick="alterarSenhaUsuarioAdmin()" id="btn-alterar-senha-user" style="padding: 9px 16px; font-size: 12px; background: #dc2626; border-color: #dc2626; white-space: nowrap;">
-                <i class="fa-solid fa-shield-halved"></i> Salvar Senha
-              </button>
-            </div>
-          </div>
-
-          <div style="display: flex; gap: 10px;">
-            <button type="button" onclick="fecharFormUsuario()" class="btn-outline" style="flex: 1;">Cancelar</button>
-            <button type="button" onclick="salvarFormUsuario()" id="btn-salvar-user-admin" style="flex: 2;">
-              <i class="fa-solid fa-check"></i> Salvar Alterações
-            </button>
-          </div>
-        </div>
-
-        <div id="lista-usuarios-admin"></div>
-      </div>
-
-      <!-- Aba do Plug-in Mercado Pago -->
-      <div id="admin-tab-pagamentos" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-          <h3 style="margin:0;"><i class="fa-solid fa-credit-card"></i> Plug-in Mercado Pago</h3>
-          <span style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; font-weight: bold;">Checkout Transparente v2.5 Ativo</span>
-        </div>
-
-        <div class="panel-card" style="flex-direction: column; align-items: stretch; border: 1px solid #bae6fd; background: #f0f9ff; margin-bottom: 20px;">
-          <div style="display: flex; gap: 12px; align-items: flex-start;">
-            <i class="fa-solid fa-circle-info" style="color: #0284c7; font-size: 20px; margin-top: 2px;"></i>
-            <div style="font-size: 13px; color: #0369a1; line-height: 1.5;">
-              <strong>Plug-in Oficial Mercado Pago ativo na Lunoca Doceria:</strong><br>
-              Suporte a <strong>Checkout Transparente no próprio site</strong>: <strong>PIX com QR Code dinâmico na tela</strong> e <strong>Cartão de Crédito em até 12x</strong> com confirmação automática sem redirecionamentos externos.
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-card" style="flex-direction: column; align-items: stretch;">
-          <h4 style="margin-top:0; margin-bottom: 15px; color: var(--text-dark);"><i class="fa-solid fa-key"></i> Credenciais da API</h4>
-
-          <div class="form-group">
-            <label>Access Token (segredo no servidor)</label>
-            <div style="display: flex; gap: 8px;">
-              <input type="password" id="mp-access-token" placeholder="Configurado via Cloudflare Environment Variables" style="font-family: monospace; font-size: 13px;" disabled>
-              <button type="button" class="btn-outline" onclick="toggleVisibilidadeTokenMP()" style="padding: 0 12px;" title="Campo informativo" disabled><i class="fa-regular fa-eye" id="icon-eye-mp"></i></button>
-            </div>
-            <span style="font-size: 11px; color: #666;">Defina <code>MERCADO_PAGO_ACCESS_TOKEN</code> apenas no Cloudflare Pages. Nunca salve token no navegador.</span>
-          </div>
-
-          <div class="form-group">
-            <label>Public Key (Chave Pública do Frontend)</label>
-            <input type="text" id="mp-public-key" placeholder="APP_USR-... ou TEST-..." style="font-family: monospace; font-size: 13px;">
-          </div>
-
-          <div class="form-group">
-            <label>Chave PIX de Contingência (E-mail / Telefone / CNPJ)</label>
-            <input type="text" id="mp-chave-pix" placeholder="lunocadoceria@gmail.com">
-            <span style="font-size: 11px; color: #666;">Exibida caso a conexão com a API esteja indisponível.</span>
-          </div>
-
-          <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button onclick="salvarConfigMPAdmin()" style="flex: 2;"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button>
-            <button onclick="testarConexaoMP()" class="btn-outline" style="flex: 1;"><i class="fa-solid fa-plug"></i> Testar API</button>
-          </div>
-
-          <div id="mp-status-teste" style="margin-top: 15px;"></div>
-        </div>
-
-        <div class="panel-card" style="flex-direction: column; align-items: stretch; margin-top: 20px;">
-          <h4 style="margin-top:0; margin-bottom: 10px; color: var(--text-dark);"><i class="fa-solid fa-satellite-dish"></i> Webhook Automático</h4>
-          <p style="font-size: 12px; color: #555; margin-bottom: 10px;">
-            URL para cadastro no Mercado Pago Developers (Notificações Webhook > Evento: <code>payment</code>):
-          </p>
-          <div style="display: flex; gap: 8px;">
-            <input type="text" readonly value="https://lunocadoceria.com.br/api/mercadopago/webhook" style="font-family: monospace; font-size: 12px; background: #f4f4f5; color: #333;" id="input-webhook-url-admin">
-            <button class="btn-outline" onclick="navigator.clipboard.writeText('https://lunocadoceria.com.br/api/mercadopago/webhook'); alert('URL do Webhook copiada!');" style="white-space: nowrap;"><i class="fa-regular fa-copy"></i> Copiar</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- ABA: Conector WhatsApp Oficial da Loja                           -->
-      <!-- ================================================================= -->
-      <div id="admin-tab-whatsapp" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 8px;">
-          <h3 style="margin:0;"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> Conector WhatsApp da Loja</h3>
-          <div id="whatsapp-status-badge-container">
-            <span class="whatsapp-status-badge" style="font-size: 11px; background: #e8fdf0; color: #128c7e; padding: 5px 12px; border-radius: 20px; font-weight: bold; border: 1px solid #a7f3d0; display: inline-flex; align-items: center;">
-              <span class="whatsapp-pulse-dot direct" id="whatsapp-dot-indicador"></span> <span id="whatsapp-status-texto">Modo Direto 1-Clique Ativo</span>
-            </span>
-          </div>
-        </div>
-
-        <!-- Banner Informativo -->
-        <div class="panel-card" style="flex-direction: column; align-items: stretch; border: 1px solid #bbf7d0; background: #f0fdf4; margin-bottom: 20px;">
-          <div style="display: flex; gap: 12px; align-items: flex-start;">
-            <i class="fa-brands fa-whatsapp" style="color: #16a34a; font-size: 24px; margin-top: 2px;"></i>
-            <div style="font-size: 13px; color: #166534; line-height: 1.5;">
-              <strong>Disparo Automático & Notificações de Status:</strong><br>
-              Vincule seu WhatsApp (via Evolution API, Z-API ou Webhook) para que a plataforma notifique seus clientes automaticamente quando o status do pedido mudar (Pendente &rarr; Confirmado &rarr; Em Preparo &rarr; Pronto &rarr; Entregue).
-              Você também conta com o <strong>botão verde de 1-clique</strong> em cada pedido para notificar diretamente via WhatsApp Web / App.
-            </div>
-          </div>
-        </div>
-
-        <!-- Card de Configuração do Provedor -->
-        <div class="panel-card" style="flex-direction: column; align-items: stretch;">
-          <h4 style="margin-top:0; margin-bottom: 15px; color: var(--text-dark); display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-tower-broadcast" style="color:var(--primary);"></i> Configuração do Gateway WhatsApp
-          </h4>
-
-          <div class="form-group">
-            <label>Tipo de Conexão / Provedor</label>
-            <select id="wa-provedor" onchange="alternarCamposProvedorWA()">
-              <option value="direct">WhatsApp Web Direto (1-Clique nativo sem custos de API)</option>
-              <option value="evolution" selected>Evolution API (Recomendado - Multidispositivo / Self-hosted / SaaS)</option>
-              <option value="z-api">Z-API (Gateway Brasileiro)</option>
-              <option value="webhook">Webhook Personalizado (n8n, Make, Flowise, etc.)</option>
-            </select>
-          </div>
-
-          <div id="wa-campos-api">
-            <div class="form-group">
-              <label id="lbl-wa-url">URL da Instância / Endpoint</label>
-              <input type="text" id="wa-instancia-url" placeholder="https://api.meuzap.com" style="font-family: monospace; font-size: 13px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; flex-wrap: wrap; gap: 6px;">
-                <span style="font-size: 11px; color: #666;" id="help-wa-url">URL base da sua Evolution API ou endpoint Z-API.</span>
-                <a href="https://lunoca-whatsapp.onrender.com/manager/" target="_blank" rel="noopener" style="font-size: 11.5px; color: #0284c7; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                  <i class="fa-solid fa-qrcode"></i> Abrir Evolution Manager & Ler QR Code
-                </a>
-              </div>
-            </div>
-
-            <div class="row-2" id="wa-row-evolution-extra">
-              <div class="form-group">
-                <label>Nome da Instância</label>
-                <input type="text" id="wa-instancia-nome" placeholder="lunoca" style="font-family: monospace; font-size: 13px;">
-              </div>
-              <div class="form-group">
-                <label>API Key / Token Global</label>
-                <input type="password" id="wa-api-key" placeholder="••••••••••••••••" style="font-family: monospace; font-size: 13px;">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>WhatsApp Remetente da Loja (com DDD)</label>
-              <input type="text" id="wa-numero-loja" placeholder="(21) 98765-4321" maxlength="15" oninput="if(typeof mascaraTelefone==='function')mascaraTelefone(this)">
-              <span style="font-size: 11px; color: #666;">Número de suporte exibido nas mensagens aos clientes.</span>
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 10px; margin-bottom: 15px;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
-              <input type="checkbox" id="wa-disparo-automatico" checked style="width: 18px; height: 18px; accent-color: #25d366;">
-              Disparar mensagem no WhatsApp automaticamente ao alterar status do pedido
-            </label>
-          </div>
-
-          <div style="display: flex; gap: 8px; margin-top: 5px; flex-wrap: wrap;">
-            <button type="button" onclick="salvarConfigWhatsAppAdmin()" style="flex: 2; min-width: 170px; background: #16a34a;"><i class="fa-solid fa-floppy-disk"></i> Salvar Conexão</button>
-            <button type="button" onclick="conectarEvolutionQrCodeAdmin()" id="btn-conectar-evolution-qr" class="btn-primary" style="flex: 2; min-width: 180px; background: #2563eb; border-color: #2563eb;"><i class="fa-solid fa-qrcode"></i> Gerar QR Code na Tela</button>
-            <button type="button" onclick="testarConexaoWhatsApp()" class="btn-outline" style="flex: 1; min-width: 130px;"><i class="fa-solid fa-paper-plane"></i> Testar Envio</button>
-          </div>
-
-          <!-- Caixa de QR Code do WhatsApp na Tela -->
-          <div id="wa-qrcode-box" style="display: none; margin-top: 16px; padding: 18px; border-radius: 16px; background: #ffffff; border: 2px dashed #2563eb; text-align: center;">
-            <div id="wa-qrcode-conteudo"></div>
-          </div>
-
-          <div id="wa-status-teste" style="margin-top: 15px;"></div>
-        </div>
-
-        <!-- Card de Modelos de Mensagem (Templates) -->
-        <div class="panel-card" style="flex-direction: column; align-items: stretch; margin-top: 20px;">
-          <h4 style="margin-top:0; margin-bottom: 10px; color: var(--text-dark); display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-comments" style="color:var(--primary);"></i> Modelos de Mensagens por Status
-          </h4>
-          <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
-            Tags dinâmicas disponíveis: 
-            <span class="whatsapp-tag-pill">{cliente}</span>
-            <span class="whatsapp-tag-pill">{pedido}</span>
-            <span class="whatsapp-tag-pill">{status}</span>
-            <span class="whatsapp-tag-pill">{total}</span>
-            <span class="whatsapp-tag-pill">{data}</span>
-            <span class="whatsapp-tag-pill">{itens}</span>
-            <span class="whatsapp-tag-pill">{loja}</span>
-          </p>
-
-          <div class="whatsapp-template-card">
-            <strong style="font-size: 13px; color: #0284c7;"><i class="fa-solid fa-circle-check"></i> Status: Confirmado</strong>
-            <textarea id="wa-tpl-confirmado" rows="3" style="width: 100%; margin-top: 6px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px;"></textarea>
-          </div>
-
-          <div class="whatsapp-template-card">
-            <strong style="font-size: 13px; color: #d97706;"><i class="fa-solid fa-fire-burner"></i> Status: Em Preparo</strong>
-            <textarea id="wa-tpl-preparo" rows="3" style="width: 100%; margin-top: 6px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px;"></textarea>
-          </div>
-
-          <div class="whatsapp-template-card">
-            <strong style="font-size: 13px; color: #7c3aed;"><i class="fa-solid fa-gift"></i> Status: Pronto para Retirada / Envio</strong>
-            <textarea id="wa-tpl-pronto" rows="3" style="width: 100%; margin-top: 6px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px;"></textarea>
-          </div>
-
-          <div class="whatsapp-template-card">
-            <strong style="font-size: 13px; color: #16a34a;"><i class="fa-solid fa-truck-ramp-box"></i> Status: Entregue</strong>
-            <textarea id="wa-tpl-entregue" rows="3" style="width: 100%; margin-top: 6px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px;"></textarea>
-          </div>
-
-          <div class="whatsapp-template-card">
-            <strong style="font-size: 13px; color: #dc2626;"><i class="fa-solid fa-circle-xmark"></i> Status: Cancelado</strong>
-            <textarea id="wa-tpl-cancelado" rows="3" style="width: 100%; margin-top: 6px; font-size: 12px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px;"></textarea>
-          </div>
-
-          <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button onclick="salvarTemplatesWhatsAppAdmin()" style="flex: 1;"><i class="fa-solid fa-floppy-disk"></i> Salvar Modelos</button>
-            <button onclick="restaurarTemplatesWhatsAppPadrao()" class="btn-outline" style="flex: 1;"><i class="fa-solid fa-arrow-rotate-left"></i> Restaurar Padrões</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- ABA 6: Gerenciamento de Estoque                                  -->
-      <!-- ================================================================= -->
-      <div id="admin-tab-estoque" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 8px;">
-          <h3 style="margin:0;"><i class="fa-solid fa-boxes-stacked" style="color:var(--primary);"></i> Controle de Estoque</h3>
-          <button onclick="carregarEstoqueAdmin()" class="btn-outline" style="padding: 6px 12px; font-size: 12px;">
-            <i class="fa-solid fa-rotate-right"></i> Atualizar Estoque
-          </button>
-        </div>
-
-        <!-- 4 Cards de Indicadores de Estoque -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px;">
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #10b981;">
-            <div style="font-size: 10px; color: #64748b; font-weight: bold; text-transform: uppercase;">Total em Estoque</div>
-            <div id="card-estoque-total-unidades" style="font-size: 18px; font-weight: bold; color: var(--text-dark); margin-top: 4px;">--</div>
-            <span style="font-size: 11px; color: #059669;"><i class="fa-solid fa-box"></i> Prontos para venda</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #0284c7;">
-            <div style="font-size: 10px; color: #64748b; font-weight: bold; text-transform: uppercase;">Valor do Estoque</div>
-            <div id="card-estoque-valor-total" style="font-size: 16px; font-weight: bold; color: #0284c7; margin-top: 4px;">R$ 0,00</div>
-            <span style="font-size: 11px; color: #64748b;"><i class="fa-solid fa-tag"></i> A preço de venda</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #f59e0b;">
-            <div style="font-size: 10px; color: #d97706; font-weight: bold; text-transform: uppercase;">Estoque Baixo</div>
-            <div id="card-estoque-itens-baixos" style="font-size: 18px; font-weight: bold; color: #d97706; margin-top: 4px;">0</div>
-            <span style="font-size: 11px; color: #b45309;"><i class="fa-solid fa-triangle-exclamation"></i> Requer produção</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #ef4444;">
-            <div style="font-size: 10px; color: #dc2626; font-weight: bold; text-transform: uppercase;">Esgotados</div>
-            <div id="card-estoque-itens-esgotados" style="font-size: 18px; font-weight: bold; color: #dc2626; margin-top: 4px;">0</div>
-            <span style="font-size: 11px; color: #991b1b;"><i class="fa-solid fa-ban"></i> Zerados no site</span>
-          </div>
-        </div>
-
-        <!-- Filtros e Busca Rápida -->
-        <div style="display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap;">
-          <div style="flex: 1; min-width: 180px;">
-            <input type="text" placeholder="Buscar doce no estoque..." onkeyup="buscarEstoque(this.value)" style="width: 100%; padding: 8px 12px; font-size: 13px; border-radius: 8px; border: 1px solid #d1d5db;">
-          </div>
-          <div style="display: flex; gap: 4px; overflow-x: auto;">
-            <button id="btn-filtro-estoque-todos" class="btn-filtro-estoque active" onclick="filtrarEstoque('todos')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Todos</button>
-            <button id="btn-filtro-estoque-em_estoque" class="btn-filtro-estoque" onclick="filtrarEstoque('em_estoque')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Em Estoque</button>
-            <button id="btn-filtro-estoque-baixo" class="btn-filtro-estoque" onclick="filtrarEstoque('baixo')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Estoque Baixo</button>
-            <button id="btn-filtro-estoque-esgotado" class="btn-filtro-estoque" onclick="filtrarEstoque('esgotado')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Esgotados</button>
-          </div>
-        </div>
-
-        <!-- Lista de Produtos e Estoque -->
-        <div id="lista-estoque-admin"></div>
-
-        <!-- Histórico de Movimentações -->
-        <div style="margin-top: 25px;">
-          <h4 style="margin: 0 0 10px; color: var(--text-dark); font-size: 14px;"><i class="fa-solid fa-clock-rotate-left"></i> Histórico de Movimentações</h4>
-          <div id="lista-movimentacoes-estoque"></div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- ABA 7: Controle Financeiro & Fluxo de Caixa                      -->
-      <!-- ================================================================= -->
-      <div id="admin-tab-financeiro" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 8px;">
-          <h3 style="margin:0;"><i class="fa-solid fa-chart-line" style="color:var(--primary);"></i> Controle Financeiro & Fluxo de Caixa</h3>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="abrirModalNovaDespesa()" style="padding: 6px 12px; font-size: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
-              <i class="fa-solid fa-plus"></i> Lançar Despesa
-            </button>
-            <button onclick="carregarFinanceiroAdmin()" class="btn-outline" style="padding: 6px 12px; font-size: 12px; border-radius: 8px;">
-              <i class="fa-solid fa-rotate-right"></i> Atualizar
-            </button>
-          </div>
-        </div>
-
-        <!-- Filtros de Período -->
-        <div style="display: flex; gap: 6px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 4px;">
-          <button id="btn-periodo-hoje" class="btn-periodo-fin" onclick="mudarPeriodoFinanceiro('hoje')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Hoje</button>
-          <button id="btn-periodo-7dias" class="btn-periodo-fin" onclick="mudarPeriodoFinanceiro('7dias')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Últimos 7 dias</button>
-          <button id="btn-periodo-mes_atual" class="btn-periodo-fin active" onclick="mudarPeriodoFinanceiro('mes_atual')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer;">Este Mês</button>
-          <button id="btn-periodo-mes_anterior" class="btn-periodo-fin" onclick="mudarPeriodoFinanceiro('mes_anterior')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Mês Passado</button>
-          <button id="btn-periodo-tudo" class="btn-periodo-fin" onclick="mudarPeriodoFinanceiro('tudo')" style="padding: 6px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Todo o Histórico</button>
-        </div>
-
-        <!-- 4 Cards Executivos de Finanças -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px;">
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #10b981;">
-            <div style="font-size: 10px; color: #047857; font-weight: bold; text-transform: uppercase;">Faturamento Bruto</div>
-            <div id="fin-card-faturamento" style="font-size: 17px; font-weight: bold; color: #047857; margin-top: 4px;">R$ 0,00</div>
-            <span id="fin-sub-faturamento" style="font-size: 11px; color: #64748b;">0 pedidos</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #ef4444;">
-            <div style="font-size: 10px; color: #b91c1c; font-weight: bold; text-transform: uppercase;">Despesas & Custos</div>
-            <div id="fin-card-despesas" style="font-size: 17px; font-weight: bold; color: #b91c1c; margin-top: 4px;">R$ 0,00</div>
-            <span style="font-size: 11px; color: #64748b;"><i class="fa-solid fa-receipt"></i> Insumos e utilidades</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #3b82f6;">
-            <div style="font-size: 10px; color: #1d4ed8; font-weight: bold; text-transform: uppercase;">Lucro Líquido</div>
-            <div id="fin-card-lucro" style="font-size: 17px; font-weight: bold; color: #1d4ed8; margin-top: 4px;">R$ 0,00</div>
-            <span id="fin-sub-lucro" style="font-size: 11px; color: #64748b;">Margem: 0%</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #8b5cf6;">
-            <div style="font-size: 10px; color: #6d28d9; font-weight: bold; text-transform: uppercase;">Ticket Médio</div>
-            <div id="fin-card-ticket" style="font-size: 17px; font-weight: bold; color: #6d28d9; margin-top: 4px;">R$ 0,00</div>
-            <span style="font-size: 11px; color: #64748b;"><i class="fa-solid fa-basket-shopping"></i> Média por pedido</span>
-          </div>
-        </div>
-
-        <!-- Gráfico e DRE em 2 Colunas -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 20px;">
-          <div id="fin-grafico-pagamentos"></div>
-          <div id="fin-dre-simplificado"></div>
-        </div>
-
-        <!-- Extrato e Fluxo de Caixa -->
-        <div style="background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-            <h4 style="margin: 0; font-size: 14px; color: var(--text-dark);"><i class="fa-solid fa-list-check" style="color:var(--primary);"></i> Extrato de Fluxo de Caixa</h4>
-            <div style="display: flex; gap: 6px;">
-              <button id="btn-extrato-todos" class="btn-filtro-extrato active" onclick="filtrarExtratoFinanceiro('todos')" style="padding: 4px 8px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Todos</button>
-              <button id="btn-extrato-receitas" class="btn-filtro-extrato" onclick="filtrarExtratoFinanceiro('receitas')" style="padding: 4px 8px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Entradas</button>
-              <button id="btn-extrato-despesas" class="btn-filtro-extrato" onclick="filtrarExtratoFinanceiro('despesas')" style="padding: 4px 8px; font-size: 11px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer;">Saídas</button>
-            </div>
-          </div>
-          <div id="lista-financeiro-extrato"></div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- ABA 8: Ficha Técnica, Insumos & CMV (Fase 6)                     -->
-      <!-- ================================================================= -->
-      <div id="admin-tab-fichatecnica" class="admin-tab">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 8px;">
-          <div>
-            <h3 style="margin:0;"><i class="fa-solid fa-mortar-pestle" style="color:var(--primary);"></i> Ficha Técnica, Insumos & CMV</h3>
-            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Controle de custos unitários, receitas e rentabilidade por doce</p>
-          </div>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="abrirModalNovoIngrediente()" style="padding: 6px 12px; font-size: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
-              <i class="fa-solid fa-plus"></i> Novo Ingrediente
-            </button>
-            <button onclick="carregarFichaTecnicaAdmin()" class="btn-outline" style="padding: 6px 12px; font-size: 12px; border-radius: 8px;">
-              <i class="fa-solid fa-rotate-right"></i> Atualizar
-            </button>
-          </div>
-        </div>
-
-        <!-- 4 Cards Indicadores de Ficha Técnica & CMV -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px;">
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid var(--primary);">
-            <div style="font-size: 10px; color: var(--primary); font-weight: bold; text-transform: uppercase;">Insumos Cadastrados</div>
-            <div id="card-ft-total-ingredientes" style="font-size: 17px; font-weight: bold; color: var(--text-dark); margin-top: 4px;">0</div>
-            <span style="font-size: 11px; color: #64748b;">Matérias-primas</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #ef4444;">
-            <div style="font-size: 10px; color: #b91c1c; font-weight: bold; text-transform: uppercase;">Estoque Crítico</div>
-            <div id="card-ft-estoque-critico" style="font-size: 17px; font-weight: bold; color: #059669; margin-top: 4px;">0</div>
-            <span style="font-size: 11px; color: #64748b;">Abaixo do mínimo</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #3b82f6;">
-            <div style="font-size: 10px; color: #1d4ed8; font-weight: bold; text-transform: uppercase;">Insumos em Estoque</div>
-            <div id="card-ft-valor-estoque" style="font-size: 17px; font-weight: bold; color: #1d4ed8; margin-top: 4px;">R$ 0,00</div>
-            <span style="font-size: 11px; color: #64748b;">Custo total estocado</span>
-          </div>
-
-          <div class="panel-card" style="flex-direction: column; align-items: flex-start; padding: 12px; background: #fff; border-left: 4px solid #10b981;">
-            <div style="font-size: 10px; color: #047857; font-weight: bold; text-transform: uppercase;">Margem Bruta Média</div>
-            <div id="card-ft-margem-media" style="font-size: 17px; font-weight: bold; color: #047857; margin-top: 4px;">0.0%</div>
-            <span style="font-size: 11px; color: #64748b;">Sobre vendas</span>
-          </div>
-        </div>
-
-        <!-- Seção 1: Ingredientes e Custos -->
-        <div style="background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 20px;">
-          <h4 style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-dark);"><i class="fa-solid fa-boxes-packing" style="color:var(--primary);"></i> Ingredientes e Matérias-Primas</h4>
-          <div id="lista-ingredientes-admin"></div>
-        </div>
-
-        <!-- Seção 2: Fichas Técnicas & CMV por Produto -->
-        <div style="background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-          <h4 style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-dark);"><i class="fa-solid fa-calculator" style="color:var(--primary);"></i> CMV e Margem por Produto</h4>
-          <div id="lista-cmv-produtos-admin"></div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div id="modal-produto" class="modal-overlay">
     <div class="modal-content" style="max-width: 480px; padding: 22px;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalProduto()">&times;</span>
+      <button type="button" class="close-modal close-modal-produto" aria-label="Fechar janela" onclick="fecharModalProduto()">&times;</button>
       
       <div class="modal-hero-cover">
-        <img id="modal-img" src="" alt="Produto">
+        <img id="modal-img" src="img/logo.jpg" alt="Produto">
         <div class="modal-price-tag-floating" id="modal-preco">R$ 0,00</div>
       </div>
 
@@ -1067,6 +426,11 @@
           <span style="font-size: 11px; color: #64748b;" id="modal-personalizacao-badge"></span>
         </div>
         <div id="modal-personalizacao-campos" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+
+      <div class="form-group" style="text-align:left; margin-bottom:15px;">
+        <label for="modal-observacoes">Observações (opcional)</label>
+        <textarea id="modal-observacoes" rows="3" maxlength="500" placeholder="Dedicatória, cor do tema, restrições ou alergias..."></textarea>
       </div>
 
       <!-- Seletor de Quantidade do Doce -->
@@ -1092,453 +456,6 @@
     </div>
   </div>
 
-  <!-- Modal de Ajuste de Estoque -->
-  <div id="modal-ajuste-estoque" class="modal-overlay">
-    <div class="modal-content" style="max-width: 420px; text-align: left;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalAjusteEstoque()">&times;</span>
-      <h3 style="margin-top:0; color:var(--text-dark); font-size:17px;"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Ajustar Estoque</h3>
-      <p style="font-size:13px; color:#666; margin-top:-5px;">Doce: <strong id="ajuste-prod-nome" style="color:var(--text-dark);">--</strong> (Saldo Atual: <span id="ajuste-prod-atual" style="font-weight:bold; color:var(--primary);">--</span> un)</p>
-
-      <div class="form-group">
-        <label>Nova Quantidade em Estoque</label>
-        <input type="number" id="ajuste-prod-nova-qtd" min="0" value="0" style="font-size:16px; font-weight:bold;">
-      </div>
-
-      <div class="form-group">
-        <label>Estoque Mínimo para Alerta</label>
-        <input type="number" id="ajuste-prod-minimo" min="1" value="3">
-      </div>
-
-      <div class="form-group">
-        <label>Tipo da Operação</label>
-        <select id="ajuste-prod-tipo">
-          <option value="entrada">Entrada (Produção / Fornada / Devolução)</option>
-          <option value="ajuste">Ajuste de Balanço / Inventário</option>
-          <option value="saida">Saída Manual / Descarte / Perda</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Motivo ou Justificativa</label>
-        <input type="text" id="ajuste-prod-motivo" placeholder="Ex: Fornada fresca de brigadeiros, quebra, etc.">
-      </div>
-
-      <div class="form-group" style="margin-bottom:20px;">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px;">
-          <input type="checkbox" id="ajuste-prod-controlar" checked style="width:16px; height:16px; accent-color:var(--primary);">
-          Controlar estoque estritamente (bloqueia quando zerar)
-        </label>
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button onclick="fecharModalAjusteEstoque()" class="btn-outline" style="flex:1;">Cancelar</button>
-        <button onclick="salvarAjusteEstoqueModal()" id="btn-salvar-ajuste-estoque" style="flex:2;"><i class="fa-solid fa-check"></i> Confirmar Ajuste</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de Novo Lançamento Financeiro -->
-  <div id="modal-novo-lancamento" class="modal-overlay">
-    <div class="modal-content" style="max-width: 440px; text-align: left;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalNovaDespesa()">&times;</span>
-      <h3 style="margin-top:0; color:var(--text-dark); font-size:17px;"><i class="fa-solid fa-receipt" style="color:var(--primary);"></i> Lançar Despesa ou Receita</h3>
-
-      <div class="form-group">
-        <label>Tipo de Lançamento</label>
-        <select id="fin-novo-tipo">
-          <option value="despesa">Despesa (Saída de Caixa)</option>
-          <option value="receita">Receita Extra (Entrada de Caixa)</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Categoria</label>
-        <select id="fin-novo-categoria">
-          <option value="Ingredientes & Insumos">Ingredientes & Insumos (Leite condensado, chocolate, frutas)</option>
-          <option value="Embalagens & Caixas">Embalagens & Caixas</option>
-          <option value="Utilidades & Contas">Utilidades (Energia, Gás, Água)</option>
-          <option value="Equipamentos & Utensílios">Equipamentos & Utensílios</option>
-          <option value="Logística & Entregas">Logística & Entregas</option>
-          <option value="Marketing & Divulgação">Marketing & Divulgação</option>
-          <option value="Taxas Bancárias & Meios">Taxas e Meios de Pagamento</option>
-          <option value="Outras Despesas">Outras Despesas</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Descrição</label>
-        <input type="text" id="fin-novo-desc" placeholder="Ex: Compra de 10 latas de Leite Condensado Moça">
-      </div>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <div class="form-group" style="flex:1; min-width:130px;">
-          <label>Valor (R$)</label>
-          <input type="number" step="0.01" id="fin-novo-valor" placeholder="0.00" min="0.01" style="font-weight:bold; font-size:15px;">
-        </div>
-        <div class="form-group" style="flex:1; min-width:130px;">
-          <label>Data</label>
-          <input type="date" id="fin-novo-data">
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom:20px;">
-        <label>Forma de Pagamento</label>
-        <select id="fin-novo-forma">
-          <option value="pix">PIX</option>
-          <option value="cartao">Cartão de Crédito / Débito</option>
-          <option value="dinheiro">Dinheiro em Espécie</option>
-          <option value="transferencia">Transferência Bancária</option>
-          <option value="outro">Outro</option>
-        </select>
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button onclick="fecharModalNovaDespesa()" class="btn-outline" style="flex:1;">Cancelar</button>
-        <button onclick="salvarNovoLancamentoFinanceiro()" id="btn-salvar-lancamento" style="flex:2;"><i class="fa-solid fa-save"></i> Gravar Lançamento</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de Criação de Novo Usuário (Admin) -->
-  <div id="modal-novo-usuario-admin" class="modal-overlay">
-    <div class="modal-content" style="max-width: 520px; width: 95%; max-height: 92vh; overflow-y: auto; text-align: left; padding: 24px; border-radius: 24px;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalNovoUsuarioAdmin()">&times;</span>
-      
-      <div style="margin-bottom: 16px; border-bottom: 1px solid #f1e9f7; padding-bottom: 12px;">
-        <h3 style="margin: 0; color: var(--text-dark); font-size: 18px; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Cadastrar Novo Usuário
-        </h3>
-        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">
-          Crie o cadastro com e-mail e senha inicial para primeiro acesso direto ao sistema.
-        </p>
-      </div>
-
-      <div class="form-group">
-        <label>Nome Completo *</label>
-        <input type="text" id="novo-user-nome" placeholder="Ex: Maria Oliveira">
-      </div>
-
-      <div class="form-group">
-        <label>E-mail de Acesso *</label>
-        <input type="email" id="novo-user-email" placeholder="usuario@email.com">
-      </div>
-
-      <!-- Senha Inicial -->
-      <div class="form-group">
-        <label>Senha Inicial (Primeiro Acesso) *</label>
-        <div style="display: flex; gap: 8px; position: relative;">
-          <div style="flex: 1; position: relative;">
-            <input type="password" id="novo-user-senha" placeholder="Mínimo 6 caracteres" style="width: 100%; padding-right: 40px; margin: 0;">
-            <button type="button" onclick="toggleVisibilidadeInput('novo-user-senha', this)" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #888; cursor: pointer; padding: 4px; box-shadow: none;" title="Mostrar/Ocultar Senha">
-              <i class="fa-regular fa-eye"></i>
-            </button>
-          </div>
-          <button type="button" class="btn-outline" onclick="gerarSenhaParaInput('novo-user-senha')" style="padding: 8px 12px; font-size: 12px; white-space: nowrap;" title="Gerar senha aleatória">
-            <i class="fa-solid fa-dice"></i> Gerar Senha
-          </button>
-        </div>
-        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">
-          O e-mail será confirmado automaticamente para permitir o login imediato do usuário.
-        </span>
-      </div>
-
-      <!-- Nível de Acesso -->
-      <div class="form-group" style="background: #faf5ff; border: 1.5px solid #ebdcf7; padding: 12px; border-radius: 14px;">
-        <label style="color: var(--primary-dark); font-weight: 700; font-size: 13px; margin-bottom: 4px; display: block;">
-          <i class="fa-solid fa-shield-halved"></i> Tipo de Nível de Acesso
-        </label>
-        <select id="novo-user-nivel" style="font-weight: 600; font-size: 13.5px; border-color: var(--primary);">
-          <option value="cliente" selected>👤 Cliente — Acesso comum à loja, cardápio e compras</option>
-          <option value="operador">🛠️ Operador — Painel restrito (Apenas Cadastro de Produtos)</option>
-          <option value="admin">👑 Administrador — Acesso total ao sistema e financeiro</option>
-        </select>
-      </div>
-
-      <div class="row-2">
-        <div class="form-group">
-          <label><i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> WhatsApp / Telefone</label>
-          <input type="text" id="novo-user-telefone" placeholder="(11) 98765-4321" oninput="if(typeof mascaraTelefone==='function')mascaraTelefone(this)">
-        </div>
-        <div class="form-group">
-          <label><i class="fa-solid fa-id-card"></i> CPF</label>
-          <input type="text" id="novo-user-cpf" placeholder="000.000.000-00" maxlength="14" oninput="if(typeof mascaraCPF==='function')mascaraCPF(this)">
-        </div>
-      </div>
-
-      <!-- Endereço -->
-      <div style="background: #faf7fc; padding: 12px; border-radius: 14px; border: 1px solid #ebdcf7; margin-bottom: 16px;">
-        <div style="font-weight: 700; font-size: 12px; color: var(--text-dark); margin-bottom: 8px;">
-          <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Endereço (Opcional)
-        </div>
-        <div class="row-2">
-          <div class="form-group" style="flex:1;">
-            <label>CEP</label>
-            <input type="text" id="novo-user-cep" placeholder="00000-000" maxlength="9" onblur="buscarCepNovoUsuarioAdmin()">
-          </div>
-          <div class="form-group" style="flex:2;">
-            <label>Logradouro / Bairro</label>
-            <input type="text" id="novo-user-endereco" placeholder="Rua / Avenida">
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="form-group" style="flex:1;">
-            <label>Número</label>
-            <input type="text" id="novo-user-numero" placeholder="Ex: 123">
-          </div>
-          <div class="form-group" style="flex:2;">
-            <label>Complemento</label>
-            <input type="text" id="novo-user-complemento" placeholder="Apto, Sala, Casa">
-          </div>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 10px;">
-        <button type="button" onclick="fecharModalNovoUsuarioAdmin()" class="btn-outline" style="flex: 1;">Cancelar</button>
-        <button type="button" onclick="criarNovoUsuarioAdmin()" id="btn-criar-usuario-admin" class="btn-primary" style="flex: 2;">
-          <i class="fa-solid fa-user-plus"></i> Concluir Cadastro
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Editar/Criar Ingrediente (Fase 6) -->
-  <div id="modal-editar-ingrediente" class="modal-overlay">
-    <div class="modal-content" style="max-width: 440px; text-align: left;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalIngrediente()">&times;</span>
-      <h3 id="ing-modal-titulo" style="margin-top:0; color:var(--text-dark); font-size:17px;"><i class="fa-solid fa-mortar-pestle" style="color:var(--primary);"></i> Novo Ingrediente</h3>
-      <input type="hidden" id="ing-modal-id">
-
-      <div class="form-group">
-        <label>Nome do Ingrediente / Insumo</label>
-        <input type="text" id="ing-modal-nome" placeholder="Ex: Leite Condensado Moça">
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label>Unidade de Medida</label>
-          <select id="ing-modal-unidade" onchange="atualizarDicaUnidadeCusto()">
-            <option value="g">Gramas (g)</option>
-            <option value="kg">Quilos (kg)</option>
-            <option value="ml">Mililitros (ml)</option>
-            <option value="l">Litros (l)</option>
-            <option value="un">Unidade (un)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Custo Unitário (R$)</label>
-          <input type="number" step="0.0001" id="ing-modal-custo" placeholder="Ex: 0.0175">
-        </div>
-      </div>
-      <p id="ing-modal-dica-custo" style="font-size:11px; color:#64748b; margin-top:-6px; margin-bottom:10px;"></p>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label>Estoque Atual</label>
-          <input type="number" step="0.01" id="ing-modal-estoque" placeholder="Ex: 5000">
-        </div>
-
-        <div class="form-group">
-          <label>Estoque Mínimo (Alerta)</label>
-          <input type="number" step="0.01" id="ing-modal-minimo" placeholder="Ex: 1000">
-        </div>
-      </div>
-
-      <div style="display:flex; gap:10px; margin-top:15px;">
-        <button type="button" onclick="salvarIngrediente()" class="btn-primary" style="flex:2;">Salvar Ingrediente</button>
-        <button type="button" onclick="fecharModalIngrediente()" class="btn-outline" style="flex:1;">Cancelar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Ficha Técnica do Produto (Fase 6) -->
-  <div id="modal-ficha-tecnica-produto" class="modal-overlay">
-    <div class="modal-content" style="max-width: 520px; text-align: left;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalFichaTecnica()">&times;</span>
-      <h3 style="margin-top:0; color:var(--text-dark); font-size:18px;">
-        <i class="fa-solid fa-mortar-pestle" style="color:var(--primary);"></i> Ficha Técnica: <span id="ft-produto-titulo" style="color:var(--primary);">--</span>
-      </h3>
-      <p style="font-size:13px; color:#64748b; margin-top:-6px;">
-        Preço de Venda: <strong id="ft-produto-preco-venda" style="color:#0f172a;">R$ 0,00</strong>
-      </p>
-
-      <!-- Lista de Ingredientes da Receita -->
-      <div style="margin: 15px 0;">
-        <label style="font-weight:700; font-size:13px; color:#334155; display:block; margin-bottom:6px;">Ingredientes da Receita:</label>
-        <div id="ft-lista-itens-receita"></div>
-      </div>
-
-      <!-- Adicionar Novo Ingrediente na Receita -->
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:15px;">
-        <strong style="font-size:12px; color:#475569; display:block; margin-bottom:8px;">+ Adicionar Insumo à Receita</strong>
-        <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:8px;">
-          <select id="ft-novo-ingrediente-select" style="font-size:12px;"></select>
-          <input type="number" step="0.01" id="ft-novo-ingrediente-qtd" placeholder="Qtd" style="font-size:12px;">
-          <button type="button" onclick="adicionarIngredienteNaReceita()" class="btn-primary" style="padding:6px 12px; font-size:12px;">
-            <i class="fa-solid fa-plus"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Resumo Financeiro da Receita -->
-      <div style="background:#f1f5f9; border-radius:12px; padding:12px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; text-align:center;">
-        <div>
-          <span style="font-size:11px; color:#64748b; display:block;">CMV Total</span>
-          <strong id="ft-total-cmv-calc" style="font-size:14px; color:#b91c1c;">R$ 0,00</strong>
-        </div>
-        <div>
-          <span style="font-size:11px; color:#64748b; display:block;">Lucro Bruto</span>
-          <strong id="ft-total-lucro-calc" style="font-size:14px; color:#15803d;">R$ 0,00</strong>
-        </div>
-        <div>
-          <span style="font-size:11px; color:#64748b; display:block;">Margem Bruta</span>
-          <strong id="ft-total-margem-calc" style="font-size:14px; color:var(--primary);">0%</strong>
-        </div>
-      </div>
-
-      <div style="margin-top:15px; text-align:right;">
-        <button type="button" onclick="fecharModalFichaTecnica()" class="btn-primary" style="padding:8px 16px;">Concluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Rota de Produção KDS (Frente 038 / 042) -->
-  <div id="modal-rota-kds-produto" class="modal-overlay">
-    <div class="modal-content" style="max-width: 540px; text-align: left; border-radius: 20px;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalRotaKds()">&times;</span>
-      <h3 style="margin-top:0; color:var(--text-dark); font-size:18px;">
-        <i class="fa-solid fa-fire-burner" style="color:var(--primary);"></i> Rota KDS: <span id="kds-rota-produto-titulo" style="color:var(--primary);">--</span>
-      </h3>
-      <p style="font-size:12px; color:#64748b; margin-top:-6px; margin-bottom:14px;">
-        Configure a sequência ordenada de praças de produção para este item na cozinha artesanal.
-      </p>
-
-      <!-- Alerta de ausência de rota -->
-      <div id="kds-alerta-sem-rota" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px; margin-bottom:12px; color:#991b1b; font-size:12px;">
-        <i class="fa-solid fa-triangle-exclamation"></i> <strong>Atenção:</strong> Este produto não possui etapas no KDS. Caso seja vendido, não poderá entrar na fila da cozinha até que uma rota seja configurada.
-      </div>
-
-      <!-- Lista de Etapas da Rota Atual -->
-      <div style="margin-bottom: 15px;">
-        <label style="font-weight:700; font-size:13px; color:#334155; display:block; margin-bottom:6px;">Sequência de Etapas:</label>
-        <div id="kds-lista-etapas-rota"></div>
-      </div>
-
-      <!-- Formulário para Adicionar Nova Etapa -->
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:15px;">
-        <strong style="font-size:12px; color:#475569; display:block; margin-bottom:8px;">+ Adicionar Etapa na Rota</strong>
-        <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:8px;">
-          <select id="kds-nova-etapa-praca" style="font-size:12px; padding:6px; border-radius:8px; border:1px solid #cbd5e1;">
-            <option value="MASSA">Massa (Preparo)</option>
-            <option value="FORNO">Forno (Cocção)</option>
-            <option value="RECHEIO">Recheio (Montagem)</option>
-            <option value="DECORACAO">Decoração (Acabamento)</option>
-            <option value="EMBALAGEM">Embalagem (Finalização)</option>
-          </select>
-          <input type="number" id="kds-nova-etapa-sla" placeholder="SLA (min)" min="1" value="15" style="font-size:12px; padding:6px; border-radius:8px; border:1px solid #cbd5e1;">
-          <button type="button" onclick="adicionarEtapaKds()" class="btn-primary" style="padding:6px 12px; font-size:12px;">
-            <i class="fa-solid fa-plus"></i> Inserir
-          </button>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
-        <span id="kds-tempo-total-rota" style="font-size:12px; color:#475569; font-weight:600;">SLA Total: 0 min</span>
-        <button type="button" onclick="fecharModalRotaKds()" class="btn-primary" style="padding:8px 16px;">Concluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Configuração de Campos de Personalização (Frente 043 - Admin) -->
-  <div id="modal-config-personalizacao-produto" class="modal-overlay">
-    <div class="modal-content" style="max-width: 620px; text-align: left; border-radius: 20px; max-height: 90vh; overflow-y: auto;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalConfigPersonalizacao()">&times;</span>
-      <h3 style="margin-top:0; color:var(--text-dark); font-size:18px;">
-        <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary);"></i> Briefing & Personalização: <span id="pz-modal-produto-titulo" style="color:var(--primary);">--</span>
-      </h3>
-      <p style="font-size:12px; color:#64748b; margin-top:-6px; margin-bottom:14px;">
-        Configure quais perguntas, seleções ou arquivos o cliente deve preencher ao comprar este produto.
-      </p>
-
-      <!-- Toggle Requer Aprovação Prévia -->
-      <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:10px; padding:12px; margin-bottom:14px;">
-        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:600; color:#831843;">
-          <input type="checkbox" id="pz-toggle-requer-aprovacao" style="width:18px; height:18px; accent-color:#be185d;" onchange="alternarRequerAprovacaoProduto(this.checked)">
-          <span>Exigir aprovação manual do briefing pela confeitaria antes de iniciar produção</span>
-        </label>
-      </div>
-
-      <!-- Lista de Campos Configurados -->
-      <div style="margin-bottom:15px;">
-        <label style="font-weight:700; font-size:13px; color:#334155; display:block; margin-bottom:6px;">Campos Ativos:</label>
-        <div id="pz-lista-campos-config"></div>
-      </div>
-
-      <!-- Formulário para Criar/Adicionar Campo -->
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:15px;">
-        <strong style="font-size:13px; color:#334155; display:block; margin-bottom:10px;">+ Adicionar Campo de Personalização</strong>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
-          <div>
-            <label style="font-size:11px; font-weight:600; color:#64748b; display:block;">Código Identificador</label>
-            <input type="text" id="pz-novo-codigo" placeholder="ex: tema, cores, nome_bolo" style="font-size:12px; width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-          </div>
-          <div>
-            <label style="font-size:11px; font-weight:600; color:#64748b; display:block;">Rótulo / Pergunta (Label)</label>
-            <input type="text" id="pz-novo-label" placeholder="ex: Qual o tema da festa?" style="font-size:12px; width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
-          <div>
-            <label style="font-size:11px; font-weight:600; color:#64748b; display:block;">Tipo do Campo</label>
-            <select id="pz-novo-tipo" style="font-size:12px; width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1;" onchange="alternarCamposConfigExtra(this.value)">
-              <option value="TEXTO">Texto Curto</option>
-              <option value="TEXTO_LONGO">Texto Longo / Descrição</option>
-              <option value="COR">Cor Única</option>
-              <option value="CORES_MULTIPLAS">Múltiplas Cores (Paleta)</option>
-              <option value="SELECT">Opções Únicas (Dropdown)</option>
-              <option value="NUMERO">Número (ex: idade)</option>
-              <option value="DATA">Data</option>
-              <option value="IMAGEM">1 Imagem de Referência</option>
-              <option value="IMAGENS">Múltiplas Fotos de Referência</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:11px; font-weight:600; color:#64748b; display:block;">Obrigatoriedade</label>
-            <label style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; cursor:pointer;">
-              <input type="checkbox" id="pz-novo-obrigatorio" style="accent-color:var(--primary);">
-              <span>Preenchimento Obrigatório</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Opções extras para SELECT ou limite de imagens -->
-        <div id="pz-bloco-config-extra" style="display:none; margin-bottom:10px;">
-          <label style="font-size:11px; font-weight:600; color:#64748b; display:block;">Configuração Adicional (Opções separadas por vírgula ou Máx Itens)</label>
-          <input type="text" id="pz-novo-extra" placeholder="Opção 1, Opção 2 ou Máx: 5" style="font-size:12px; width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-        </div>
-
-        <div style="text-align:right;">
-          <button type="button" onclick="adicionarCampoPersonalizacaoAdmin()" class="btn-primary" style="padding:6px 14px; font-size:12px;">
-            <i class="fa-solid fa-plus"></i> Salvar Campo
-          </button>
-        </div>
-      </div>
-
-      <div style="text-align:right; margin-top:15px;">
-        <button type="button" onclick="fecharModalConfigPersonalizacao()" class="btn-primary" style="padding:8px 16px;">Concluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Visualização de Briefing e Referências Visuais (Frente 043 - KDS / Operação) -->
-  <div id="modal-briefing-kds" class="modal-overlay">
-    <div class="modal-content" style="max-width: 580px; text-align: left; border-radius: 20px; max-height: 92vh; overflow-y: auto;">
-      <span class="close-modal" role="button" aria-label="Fechar janela" onclick="fecharModalBriefingKds()">&times;</span>
-      <div id="modal-briefing-conteudo"></div>
-    </div>
-  </div>
-
   <!-- Modal de Pagamento Mercado Pago (PIX e Cartão) -->
   <div id="modal-pagamento-mp" class="modal-overlay">
     <div class="modal-content" style="max-width: 480px; width: 95%; max-height: 92vh; overflow-y: auto; padding: 22px; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); background: #ffffff;">
@@ -1553,16 +470,15 @@
 
   <!-- Scripts Essenciais da Loja -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="js/supabase.js?v=3.3.0"></script>
-  <script defer src="js/app.js?v=3.3.0"></script>
-  <script defer src="js/auth.js?v=3.3.0"></script>
-  <script defer src="js/carrinho.js?v=3.3.0"></script>
-  <script defer src="js/produtos.js?v=3.3.0"></script>
-  <script defer src="js/pedidos.js?v=3.3.0"></script>
-  <script defer src="js/mercadopago.js?v=3.3.0"></script>
+  <script defer src="js/supabase.js?v=20261224.1"></script>
+  <script defer src="js/app.js?v=20261224.1"></script>
+  <script defer src="js/auth.js?v=20261224.1"></script>
+  <script defer src="js/carrinho.js?v=20261224.1"></script>
+  <script defer src="js/produtos.js?v=20261224.1"></script>
+  <script defer src="js/pedidos.js?v=20261224.1"></script>
+  <script defer src="js/mercadopago.js?v=20261224.1"></script>
   <!-- SDK + plugin do Mercado Pago: carregados sob demanda no checkout (js/mercadopago.js) -->
-  <!-- Lazy Loader Administrativo (desacoplado da loja para máxima velocidade e segurança) -->
-  <script defer src="js/admin-loader.js?v=3.3.0"></script>
+  <!-- Vitrine pública: nenhum markup ou script interno de gestão nesta página. -->
 
   <!-- PWA Service Worker Registration -->
   <script>
