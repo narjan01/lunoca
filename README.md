@@ -52,7 +52,6 @@ UPDATE public.profiles SET nivel = 'admin' WHERE email = 'seu_email@exemplo.com'
    - `MERCADO_PAGO_WEBHOOK_SECRET`
    - `EVOLUTION_API_URL` (URL do seu servidor Evolution API no Render/Docker)
    - `EVOLUTION_API_KEY` (Chave secreta da Evolution API)
-   - `IMGBB_API_KEY` (Opcional, para upload de fotos)
    - `APP_BASE_URL` (ex: `https://lunocadoceria.com.br`)
    - `CRON_SECRET` (**obrigatório**, ≥ 16 caracteres aleatórios) — sem ele a rota `/api/cron/expire-orders` responde `503` e **nenhum pedido/hold expira**.
 

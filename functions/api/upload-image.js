@@ -56,7 +56,10 @@ export async function onRequestPost(context) {
     const supabaseUrl = env.SUPABASE_URL || 'https://xdnlkvbfaacrrhhuaxao.supabase.co';
     const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
 
-    // 1. Provedor Primário: Supabase Storage (Privado & Seguro via Service Role)
+    // Provedor único: Supabase Storage via Service Role (bucket 'produtos',
+    // migration 051). ImgBB foi aposentado em 2026-12-24: a chave antiga
+    // estava exposta em arquivo legado de repo público e o upload já tinha
+    // dois caminhos Supabase (direto no front + este fallback no servidor).
     if (supabaseUrl && serviceKey) {
       try {
         const fileName = `upload_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
@@ -91,46 +94,9 @@ export async function onRequestPost(context) {
       }
     }
 
-    // 2. Provedor Secundário: ImgBB (Apenas se a chave IMGBB_API_KEY estiver explicitamente configurada)
-    const imgbbKey = env.IMGBB_API_KEY;
-    if (imgbbKey) {
-      const outFormData = new FormData();
-      outFormData.append('image', imageFile);
-
-      const imgbbRes = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`, {
-        method: 'POST',
-        body: outFormData
-      });
-
-      const imgbbData = await imgbbRes.json().catch(() => ({}));
-
-      if (!imgbbRes.ok || !imgbbData.success) {
-        console.warn('[Upload Image] ImgBB recusou:', imgbbRes.status, imgbbData?.error?.message || imgbbData?.status_txt || '');
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'O provedor de imagens recusou o envio. Tente outra foto ou novamente em instantes.'
-        }), {
-          status: 502,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders }
-        });
-      }
-      if (imgbbRes.ok && imgbbData.success) {
-        return new Response(JSON.stringify({
-          success: true,
-          url: imgbbData.data.url,
-          display_url: imgbbData.data.display_url,
-          thumb: imgbbData.data.thumb?.url || null,
-          provider: 'imgbb'
-        }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders }
-        });
-      }
-    }
-
     return new Response(JSON.stringify({
       success: false,
-      error: 'Nenhum provedor de armazenamento (Supabase Storage ou ImgBB) está configurado ou disponível no servidor.'
+      error: 'Armazenamento de imagens (Supabase Storage) indisponível no servidor. Tente novamente em instantes.'
     }), {
       status: 502,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }

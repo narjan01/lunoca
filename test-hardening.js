@@ -372,11 +372,11 @@ assert.ok(
 );
 console.log('  ✅ functions/api/admin/users.js usa verifyAuth centralizado e sem chaves hardcoded.');
 
-// 6.2 upload-image.js sem imgbbKey hardcoded e priorizando Supabase Storage
+// 6.2 upload-image.js sem ImgBB (aposentado) e com Supabase Storage
 const uploadContent = fs.readFileSync('functions/api/upload-image.js', 'utf-8');
 assert.ok(
-  !uploadContent.includes('97dfa8989e6adbbc6faebb4b505686fe'),
-  '[FALHA] functions/api/upload-image.js ainda contém chave de ImgBB hardcoded!'
+  !/api\.imgbb\.com|IMGBB_API_KEY/.test(uploadContent),
+  '[FALHA] functions/api/upload-image.js voltou a usar ImgBB (endpoint ou IMGBB_API_KEY)!'
 );
 assert.ok(
   uploadContent.includes('storage/v1/object/produtos/itens/'),
@@ -4391,6 +4391,72 @@ console.log('\n🧭 FASE 47: Frete geocodifica rua/bairro de verdade, nunca cent
   console.log('    ✅ FASE 47 aprovada: Valentina R$ 15, Bancários R$ 20, Intermares bloqueado ~22 km e centroide de cidade rejeitado com erro honesto.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–47 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+
+// ==========================================================================
+// FASE 48: Higiene de segredos — sem legado, sem ImgBB, sem chave hardcoded
+// (2026-12-24: chave ImgBB antiga estava em docs/legado/original_code.html
+// de repo público; pasta removida e fallback ImgBB aposentado — upload só
+// Supabase Storage. Este guard impede a volta sem falso positivo: chave
+// anon do Supabase e publicKey do Mercado Pago são públicas por desenho.)
+// ==========================================================================
+console.log('\n🧭 FASE 48: Sem docs/legado, sem ImgBB e sem segredo hardcoded...');
+{
+  assert.ok(!fs.existsSync('docs/legado'),
+    '[FALHA FASE48] docs/legado voltou ao repo (arquivo legado servido pelo Pages)!');
+
+  const arquivos48 = [];
+  const varrer48 = (dir) => {
+    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (item.name === '.git' || item.name === 'node_modules') continue;
+      const caminho = path.join(dir, item.name);
+      if (item.isDirectory()) varrer48(caminho);
+      else if (/\.(js|html|md|json|toml)$/.test(item.name) && caminho !== 'test-hardening.js') arquivos48.push(caminho);
+    }
+  };
+  for (const dir of ['functions', 'js', 'docs']) varrer48(dir);
+  for (const arq of ['index.html', 'admin.html', 'README.md']) arquivos48.push(arq);
+
+  const atribuicaoSegredo48 = /\b([A-Z0-9_]*(?:API_KEY|SECRET|PASSWORD|TOKEN|SERVICE_ROLE)[A-Z0-9_]*)\s*[:=]\s*['"`]([^'"`\s]{16,})['"`]/g;
+  for (const arq of arquivos48) {
+    const conteudo = fs.readFileSync(arq, 'utf-8');
+    assert.ok(!/api\.imgbb\.com|IMGBB_API_KEY/.test(conteudo),
+      `[FALHA FASE48] ${arq} voltou a referenciar ImgBB (endpoint ou IMGBB_API_KEY)!`);
+    assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(conteudo),
+      `[FALHA FASE48] ${arq} contém chave privada!`);
+    assert.ok(!/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b|github_pat_[A-Za-z0-9_]{20,}/.test(conteudo),
+      `[FALHA FASE48] ${arq} contém token do GitHub!`);
+    // JWT só é segredo se o papel for service_role (anon é pública, com RLS)
+    for (const m of conteudo.matchAll(/\beyJ[A-Za-z0-9_-]{10,}\.([A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}\b/g)) {
+      let papel = '';
+      try { papel = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf-8')).role || ''; } catch {}
+      assert.notStrictEqual(papel, 'service_role',
+        `[FALHA FASE48] ${arq} contém JWT service_role hardcoded!`);
+    }
+    // APP_USR- só é aceito como publicKey do Mercado Pago (pública por desenho)
+    for (const linha of conteudo.split('\n')) {
+      if (/APP_USR-[A-Za-z0-9-]{20,}/.test(linha)) {
+        assert.ok(/publicKey/.test(linha),
+          `[FALHA FASE48] ${arq} contém credencial Mercado Pago fora de publicKey!`);
+      }
+    }
+    for (const m of conteudo.matchAll(atribuicaoSegredo48)) {
+      const valor = m[2];
+      if (/^(env\.|process\.env|\$\{|<|sua_|seu_|your-|example|placeholder|fake-|test-)/i.test(valor)) continue;
+      assert.fail(`[FALHA FASE48] ${arq} tem segredo hardcoded em ${m[1]} (valor omitido)!`);
+    }
+  }
+
+  const upload48 = fs.readFileSync('functions/api/upload-image.js', 'utf-8');
+  const produtos48 = fs.readFileSync('js/produtos.js', 'utf-8');
+  assert.ok(upload48.includes("storage/v1/object/produtos/itens/") && upload48.includes('SUPABASE_SERVICE_ROLE_KEY'),
+    '[FALHA FASE48] /api/upload-image perdeu o caminho Supabase Storage (service role)!');
+  assert.ok(produtos48.includes("storage\n        .from('produtos')") || produtos48.includes("from('produtos')"),
+    '[FALHA FASE48] Upload de produto perdeu o bucket Supabase produtos!');
+  assert.ok(produtos48.includes("fetch('/api/upload-image'"),
+    '[FALHA FASE48] Upload de produto perdeu o fallback /api/upload-image!');
+  console.log('    ✅ FASE 48 aprovada: sem docs/legado, sem ImgBB, sem segredo hardcoded e upload só Supabase Storage.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–48 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 
