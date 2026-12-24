@@ -4457,6 +4457,40 @@ console.log('\n🧭 FASE 48: Sem docs/legado, sem ImgBB e sem segredo hardcoded.
   console.log('    ✅ FASE 48 aprovada: sem docs/legado, sem ImgBB, sem segredo hardcoded e upload só Supabase Storage.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–48 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// ==========================================================================
+// FASE 49: Tema de Natal temporário isolado e com desligamento automático
+// (2026-12-24: módulo sazonal css/natal.css + js/natal.js, ativo só até
+// 26/12/2026 23:59 America/Sao_Paulo; fora da janela nada renderiza e o
+// CSS nem é baixado. Guard garante expiração, reduced-motion e isolamento.)
+// ==========================================================================
+console.log('\n🧭 FASE 49: Tema de Natal temporário isolado, com expiração e reduced-motion...');
+{
+  assert.ok(fs.existsSync('css/natal.css') && fs.existsSync('js/natal.js'),
+    '[FALHA FASE49] Módulo sazonal incompleto: faltam css/natal.css ou js/natal.js!');
+  const natalJs49 = fs.readFileSync('js/natal.js', 'utf-8');
+  const natalCss49 = fs.readFileSync('css/natal.css', 'utf-8');
+  const index49 = fs.readFileSync('index.html', 'utf-8');
+  const style49 = fs.readFileSync('css/style.css', 'utf-8');
+
+  assert.ok(natalJs49.includes("NATAL_FIM = '2026-12-26T23:59:59-03:00'"),
+    '[FALHA FASE49] js/natal.js perdeu a data de desligamento automático (26/12/2026 23:59 -03:00)!');
+  assert.ok(/agora > Date\.parse\(NATAL_FIM\)\) return/.test(natalJs49),
+    '[FALHA FASE49] js/natal.js não retorna fora da janela do tema!');
+  assert.ok(natalJs49.includes('prefers-reduced-motion') && natalCss49.includes('prefers-reduced-motion'),
+    '[FALHA FASE49] Tema de Natal perdeu o respeito a prefers-reduced-motion (JS e CSS)!');
+  assert.ok(natalCss49.includes('pointer-events: none') && /z-index: 30/.test(natalCss49),
+    '[FALHA FASE49] Neve/luzinhas precisam de pointer-events none e z-index abaixo do header/modais!');
+  assert.ok(natalJs49.includes('Feliz Natal!') && natalJs49.includes('25/12') && natalJs49.includes('26/12'),
+    '[FALHA FASE49] Faixa natalina perdeu o aviso factual de fechado 25/12 e volta 26/12!');
+  assert.ok(!/https?:\/\//.test(natalJs49) && !/url\(https?:/.test(natalCss49),
+    '[FALHA FASE49] Tema de Natal não pode usar imagem/recurso externo (hotlink)!');
+  assert.ok(index49.includes('js/natal.js'),
+    '[FALHA FASE49] index.html perdeu a tag do tema de Natal temporário!');
+  assert.ok(!/natal-/i.test(style49),
+    '[FALHA FASE49] Estilo natalino vazou para o css/style.css principal (deve ficar isolado)!');
+  console.log('    ✅ FASE 49 aprovada: tema natalino isolado, expira 26/12/2026, reduced-motion e sem hotlink.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–49 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 
