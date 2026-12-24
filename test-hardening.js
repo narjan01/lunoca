@@ -4295,6 +4295,102 @@ console.log('\n🧭 FASE 46: Admin cota pela /api/frete, override livre e >20 km
   console.log('    ✅ FASE 46 aprovada: admin cota pela mesma /api/frete, override livre, >20 km sem bloqueio no admin e bloqueado na vitrine.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–46 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// FASE 47: Geocodificação do frete sem centroide de cidade (2026-12-24)
+// Regressão do erro ao vivo: consulta com token "CEP" retornava vazio no
+// Nominatim e o fallback usava as coordenadas da BrasilAPI (centroide da
+// cidade), cotando Valentina e Bancários idênticos (12,34 km / R$ 25).
+console.log('\n🧭 FASE 47: Frete geocodifica rua/bairro de verdade, nunca centroide de cidade...');
+{
+  const frete47 = await import('./functions/api/frete.js');
+  const fonteFrete47 = fs.readFileSync('functions/api/frete.js', 'utf-8');
+
+  // Origem fixa verificada; coordenadas da BrasilAPI nunca são destino.
+  assert.ok(
+    frete47.LOJA.lat === -7.20179 && frete47.LOJA.lon === -34.88031 &&
+    !fonteFrete47.includes('location.coordinates') &&
+    !fonteFrete47.includes("fonte: 'brasilapi-cep'") &&
+    fonteFrete47.includes('geocode-v2/'),
+    '[FALHA FASE47] Origem deveria ser fixa e centroide da BrasilAPI nunca deveria ser destino/cache antigo!'
+  );
+
+  // Parser do texto do checkout e cascata sem token CEP.
+  const analisado47 = frete47.analisarEndereco(
+    'Rua Joamir Severino dos Santos, Valentina de Figueiredo - João Pessoa/PB');
+  assert.ok(
+    analisado47.logradouro === 'Rua Joamir Severino dos Santos' &&
+    analisado47.bairro === 'Valentina de Figueiredo' &&
+    analisado47.cidade === 'João Pessoa' && analisado47.uf === 'PB',
+    '[FALHA FASE47] Parser de endereço do checkout quebrou!'
+  );
+  const consultas47 = frete47.montarConsultas({
+    rua: 'Rua Joamir Severino dos Santos, Valentina de Figueiredo - João Pessoa/PB',
+    numero: '', dadosCep: { rua: 'Rua Joamir Severino dos Santos', bairro: 'Valentina de Figueiredo', cidade: 'João Pessoa', uf: 'PB' }
+  });
+  assert.ok(
+    consultas47.length >= 2 && consultas47.every(c => !/CEP\s*\d/i.test(c.q)) &&
+    consultas47[0].q.includes('Valentina de Figueiredo') &&
+    consultas47[consultas47.length - 1].tipo === 'bairro',
+    '[FALHA FASE47] Cascata deveria ir de rua para bairro, sem token CEP na consulta!'
+  );
+
+  // Centroide de cidade é rejeitado mesmo sendo o único resultado.
+  const generico47 = frete47.escolherResultadoNominatim(
+    [{ lat: '-7.115', lon: '-34.86306', addresstype: 'city', display_name: 'João Pessoa, Paraíba, Brasil', address: { city: 'João Pessoa' } }],
+    { tipo: 'rua', q: 'Rua Qualquer, João Pessoa, PB, Brasil', bairroEsperado: 'Centro', cidadeEsperada: 'João Pessoa' },
+    '58000000');
+  assert.strictEqual(generico47, null,
+    '[FALHA FASE47] Centroide de cidade deveria ser rejeitado, nunca cobrado!');
+
+  // Handler completo com fetch mockado nos 3 endereços reais do erro ao vivo.
+  const fetchOriginal47 = globalThis.fetch;
+  const metaCep47 = {
+    '58064132': { street: 'Rua Joamir Severino dos Santos', neighborhood: 'Valentina de Figueiredo', city: 'João Pessoa', state: 'PB' },
+    '58051420': { street: 'Rua Bancário Waldemar de Mesquita Accioly', neighborhood: 'Bancários', city: 'João Pessoa', state: 'PB' },
+    '58102128': { street: 'Rua Golfo de Wash', neighborhood: 'Intermares', city: 'Cabedelo', state: 'PB' },
+    '58000000': { street: 'Rua Inexistente XYZ', neighborhood: 'Centro', city: 'João Pessoa', state: 'PB' }
+  };
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const json = (dados) => ({ ok: true, status: 200, json: async () => dados });
+    if (u.includes('brasilapi.com.br')) {
+      const cep = u.split('/').pop();
+      // Coordenadas = centroide da cidade: o handler deve IGNORAR.
+      return json({ ...metaCep47[cep], location: { coordinates: { latitude: '-7.115', longitude: '-34.86306' } } });
+    }
+    const q = decodeURIComponent(u.split('&q=')[1] || '');
+    if (q.includes('Joamir Severino')) return json([{ lat: '-7.1994766', lon: '-34.8438784', addresstype: 'residential', display_name: 'Rua Joamir Severino dos Santos, Valentina Figueiredo, João Pessoa, Paraíba, Brasil', address: { road: 'Rua Joamir Severino dos Santos', suburb: 'Valentina Figueiredo', city: 'João Pessoa', postcode: '58064-550' } }]);
+    if (q.includes('Waldemar de Mesquita')) return json([{ lat: '-7.14764', lon: '-34.8342184', addresstype: 'residential', display_name: 'Rua Bancário Waldemar de Mesquita Accioly, Bancários, João Pessoa, Paraíba, Brasil', address: { road: 'Rua Bancário Waldemar de Mesquita Accioly', suburb: 'Bancários', city: 'João Pessoa', postcode: '58051-420' } }]);
+    if (q.includes('Golfo de Wash')) return json([{ lat: '-7.0449754', lon: '-34.8459404', addresstype: 'residential', display_name: 'Rua Golfo de Wash, Intermares, Cabedelo, Paraíba, Brasil', address: { road: 'Rua Golfo de Wash', suburb: 'Intermares', city: 'Cabedelo', postcode: '58102-337' } }]);
+    if (q.includes('Inexistente') || q.startsWith('Centro,')) return json([{ lat: '-7.115', lon: '-34.86306', addresstype: 'city', display_name: 'João Pessoa, Paraíba, Brasil', address: { city: 'João Pessoa' } }]);
+    return json([]);
+  };
+  try {
+    const cotar47 = async (corpo) => {
+      const req = new Request('https://www.lunocadoceria.com.br/api/frete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+      });
+      const res = await frete47.onRequestPost({ request: req, env: { FRETE_NOMINATIM_INTERVALO_MS: 0 } });
+      return { status: res.status, dados: await res.json() };
+    };
+    const val47 = await cotar47({ cep: '58064132', rua: 'Rua Joamir Severino dos Santos, Valentina de Figueiredo - João Pessoa/PB', numero: '' });
+    assert.ok(val47.dados.entregavel && val47.dados.taxa === 15 && val47.dados.distanciaKm < 8,
+      `[FALHA FASE47] Valentina deveria cotar R$ 15, veio ${JSON.stringify(val47.dados)}`);
+    const banc47 = await cotar47({ cep: '58051420', rua: 'Rua Bancário Antônio Camilo de Farias, Bancários - João Pessoa/PB', numero: '' });
+    assert.ok(banc47.dados.entregavel && banc47.dados.taxa === 20 && banc47.dados.distanciaKm > 8 && banc47.dados.distanciaKm <= 12,
+      `[FALHA FASE47] Bancários deveria cotar R$ 20, veio ${JSON.stringify(banc47.dados)}`);
+    const inter47 = await cotar47({ cep: '58102128', rua: 'Rua Golfo de Wash, Intermares, Cabedelo/PB', numero: '21' });
+    assert.ok(inter47.dados.success && !inter47.dados.entregavel &&
+      inter47.dados.distanciaKm > 20 && inter47.dados.distanciaKm < 25,
+      `[FALHA FASE47] Intermares deveria bloquear ~22 km, veio ${JSON.stringify(inter47.dados)}`);
+    const genericoResp47 = await cotar47({ cep: '58000000', rua: 'Rua Inexistente XYZ, Centro - João Pessoa/PB', numero: '1' });
+    assert.ok(genericoResp47.status === 503 && genericoResp47.dados.code === 'FRETE_NAO_CALCULADO',
+      `[FALHA FASE47] Só centroide genérico deveria dar erro honesto, veio ${JSON.stringify(genericoResp47.dados)}`);
+  } finally {
+    globalThis.fetch = fetchOriginal47;
+  }
+  console.log('    ✅ FASE 47 aprovada: Valentina R$ 15, Bancários R$ 20, Intermares bloqueado ~22 km e centroide de cidade rejeitado com erro honesto.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–47 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 
