@@ -37944,7 +37944,20 @@ CREATE POLICY "Equipe exclui fotos de produtos" ON storage.objects
 --    assinada/consumível no banco (próximo passo, fora desta migration).
 -- 2) Observações livres do modal do produto (personalizacoes.observacoes)
 --    viram snapshot em pedido_item_personalizacoes (briefing/admin/KDS).
--- Base: função idêntica à da migration 043, só com os dois pontos acima.
+-- 3) Admin sem trava de distância/faixa (decisão do Narjan): o pedido manual
+--    do portal admin (criar_encomenda_admin -> nucleo_criar_encomenda ->
+--    validar_modalidade_frete, caminho autenticado e separado da vitrine)
+--    aceita QUALQUER endereço de entrega (ex.: Cabedelo, acima de 20 km) e
+--    taxa livre/editável, fora das faixas da loja. A cotação no admin usa a
+--    mesma /api/frete só como sugestão; acima de 20 km ou sem cotação, o
+--    administrador define a taxa manualmente. Ajuste em
+--    validar_modalidade_frete: taxa informada é respeitada como digitada
+--    (inclusive fora das faixas e R$ 0,00); antes, taxa 0 em entrega virava
+--    silenciosamente a taxa padrão da operação (R$ 15,00), divergindo do
+--    total exibido. Frete R$ 0,00 em entrega segue restrito a admin
+--    (governança existente de frete grátis). Taxa NULL mantém o padrão.
+-- Base: criar_pedido idêntica à da migration 043, só com os pontos 1 e 2;
+-- validar_modalidade_frete idêntica à da migration 012, só com o ponto 3.
 -- ==========================================================================
 
 CREATE OR REPLACE FUNCTION public.criar_pedido(
@@ -38454,3 +38467,88 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth;
 
 REVOKE ALL ON FUNCTION public.criar_pedido(JSONB, DATE, TEXT, TEXT, TEXT, TEXT, NUMERIC, TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.criar_pedido(JSONB, DATE, TEXT, TEXT, TEXT, TEXT, NUMERIC, TEXT, TEXT) TO anon, authenticated, service_role;
+
+-- --------------------------------------------------------------------------
+-- 3) ADMIN: QUALQUER ENDEREÇO + TAXA LIVRE (sem trava da vitrine)
+-- --------------------------------------------------------------------------
+-- Caminho autenticado do portal admin (criar_encomenda_admin/orçamentos),
+-- separado do criar_pedido público acima, que continua restrito às faixas
+-- oficiais e ao limite de 20 km estimados do checkout.
+CREATE OR REPLACE FUNCTION public.validar_modalidade_frete(
+  p_modalidade TEXT,
+  p_taxa_informada NUMERIC DEFAULT 0.00,
+  p_endereco TEXT DEFAULT NULL,
+  p_desconto_frete NUMERIC DEFAULT 0.00,
+  p_motivo_frete TEXT DEFAULT NULL
+)
+RETURNS JSONB AS $$
+DECLARE
+  v_cfg public.configuracoes_operacao := public.obter_config_operacao();
+  v_mod TEXT := LOWER(TRIM(COALESCE(p_modalidade, 'retirada')));
+  v_taxa_base NUMERIC(10,2) := 0.00;
+  v_taxa_cobrada NUMERIC(10,2) := 0.00;
+  v_desc_frete NUMERIC(10,2) := 0.00;
+  v_end TEXT := NULLIF(TRIM(COALESCE(p_endereco, '')), '');
+BEGIN
+  IF v_mod = 'retirada' THEN
+    RETURN jsonb_build_object(
+      'success', true,
+      'modalidade', 'retirada',
+      'taxa_entrega_base', 0.00,
+      'taxa_entrega_cobrada', 0.00,
+      'desconto_frete', 0.00,
+      'endereco_entrega', NULL
+    );
+  ELSIF v_mod = 'entrega' THEN
+    -- Qualquer localidade é aceita no admin: sem trava de distância, CEP
+    -- ou faixa. Só exige o endereço preenchido para a entrega acontecer.
+    IF v_end IS NULL OR length(v_end) < 5 THEN
+      RETURN jsonb_build_object('success', false, 'code', 'ADDRESS_REQUIRED_FOR_DELIVERY', 'error', 'Para entrega em domicílio, o endereço completo é obrigatório.');
+    END IF;
+
+    IF p_taxa_informada IS NOT NULL AND p_taxa_informada < 0.00 THEN
+      RETURN jsonb_build_object('success', false, 'code', 'TAXA_ENTREGA_INVALIDA', 'error', 'Taxa de entrega inválida: informe R$ 0,00 ou mais.');
+    END IF;
+
+    -- Taxa informada é livre e respeitada como digitada (cotada pela
+    -- /api/frete ou override manual, dentro ou fora das faixas da vitrine,
+    -- inclusive R$ 0,00). Só NULL (não informada) usa o padrão da operação.
+    v_taxa_base := CASE
+      WHEN p_taxa_informada IS NULL THEN COALESCE(v_cfg.taxa_entrega_padrao, 15.00)
+      ELSE ROUND(p_taxa_informada, 2)
+    END;
+
+    v_desc_frete := GREATEST(0.00, COALESCE(p_desconto_frete, 0.00));
+    IF v_desc_frete > v_taxa_base THEN
+      v_desc_frete := v_taxa_base;
+    END IF;
+
+    -- Governança de frete: desconto requer motivo; frete 100% grátis
+    -- (taxa 0 ou desconto total) requer perfil Admin.
+    IF v_desc_frete > 0.00 AND (p_motivo_frete IS NULL OR length(trim(p_motivo_frete)) < 5) THEN
+      RETURN jsonb_build_object('success', false, 'code', 'SHIPPING_DISCOUNT_REASON_REQUIRED', 'error', 'Informe a justificativa do desconto de frete (mínimo 5 caracteres).');
+    END IF;
+
+    IF v_taxa_base - v_desc_frete <= 0.00 AND NOT public.is_admin()
+       AND auth.role() IS DISTINCT FROM 'service_role' THEN
+      RETURN jsonb_build_object('success', false, 'code', 'OPERATOR_FREE_SHIPPING_NOT_ALLOWED', 'error', 'Operadores não podem conceder frete 100% grátis. Informe a taxa ou peça a um Administrador.');
+    END IF;
+
+    v_taxa_cobrada := GREATEST(0.00, v_taxa_base - v_desc_frete);
+
+    RETURN jsonb_build_object(
+      'success', true,
+      'modalidade', 'entrega',
+      'taxa_entrega_base', v_taxa_base,
+      'taxa_entrega_cobrada', v_taxa_cobrada,
+      'desconto_frete', v_desc_frete,
+      'endereco_entrega', v_end
+    );
+  ELSE
+    RETURN jsonb_build_object('success', false, 'code', 'INVALID_MODALITY', 'error', 'Modalidade de entrega inválida. Use retirada ou entrega.');
+  END IF;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth;
+
+REVOKE ALL ON FUNCTION public.validar_modalidade_frete(TEXT, NUMERIC, TEXT, NUMERIC, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.validar_modalidade_frete(TEXT, NUMERIC, TEXT, NUMERIC, TEXT) TO authenticated, service_role;

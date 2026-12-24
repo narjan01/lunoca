@@ -4235,6 +4235,66 @@ console.log('\n🧭 FASE 45: Vitrine isolada, checkout pt-BR e frete por distân
 }
 
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–45 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// FASE 46: Admin sem trava de distância + cotação de frete no admin (2026-12-24)
+console.log('\n🧭 FASE 46: Admin cota pela /api/frete, override livre e >20 km sem bloqueio...');
+{
+  const adminHtml46 = fs.readFileSync('admin.html', 'utf-8');
+  const adminOp46 = fs.readFileSync('js/admin-operacao.js', 'utf-8');
+  const pedidos46 = fs.readFileSync('js/pedidos.js', 'utf-8');
+  const m05246 = fs.readFileSync('supabase/migrations/052_frete_por_distancia_e_observacoes.sql', 'utf-8');
+
+  // Admin reutiliza a MESMA Function/regra da vitrine (sem duplicar faixas).
+  assert.ok(
+    adminOp46.includes('async function cotarFreteNovaEncomenda') &&
+    adminOp46.includes("fetch('/api/frete'") &&
+    adminHtml46.includes('id="nova-enc-cep"') &&
+    adminHtml46.includes('id="nova-enc-frete-status"') &&
+    adminHtml46.includes('cotarFreteNovaEncomenda(true)'),
+    '[FALHA FASE46] Admin deveria cotar o frete pela mesma /api/frete da vitrine!'
+  );
+
+  // Taxa cotada preenche, mas é editável (override manual preservado).
+  assert.ok(
+    adminHtml46.includes('Taxa de Entrega (R$) — livre/editável') &&
+    adminHtml46.includes("this.dataset.manual='1'") &&
+    adminOp46.includes('manterManual') &&
+    adminOp46.includes('Taxa manual mantida (override do administrador)'),
+    '[FALHA FASE46] Taxa do admin deveria ser preenchida pela cotação e editável (override)!'
+  );
+
+  // >20 km e falha de cotação NÃO bloqueiam o admin; taxa manual.
+  assert.ok(
+    adminOp46.includes('acima dos 20 km da vitrine') &&
+    adminOp46.includes('o pedido não é bloqueado: defina a taxa de entrega manualmente') &&
+    adminOp46.includes('o lançamento não fica travado') &&
+    adminHtml46.includes('qualquer localidade') &&
+    adminOp46.includes("rpc('criar_encomenda_admin'"),
+    '[FALHA FASE46] Admin deveria aceitar qualquer endereço (>20 km inclusive) com taxa manual!'
+  );
+
+  // Banco: caminho do admin separado e livre; vitrine restrita às faixas.
+  assert.ok(
+    m05246.includes('CREATE OR REPLACE FUNCTION public.validar_modalidade_frete') &&
+    m05246.includes('Qualquer localidade é aceita no admin') &&
+    m05246.includes('ELSE ROUND(p_taxa_informada, 2)') &&
+    m05246.includes('OPERATOR_FREE_SHIPPING_NOT_ALLOWED') &&
+    m05246.includes('p_taxa_entrega IN (10.00, 15.00, 20.00, 25.00, 30.00)'),
+    '[FALHA FASE46] Migration 052 deveria liberar endereço/taxa no admin e manter faixas na vitrine!'
+  );
+
+  // Vitrine continua bloqueando acima de 20 km estimados.
+  const frete46 = await import('./functions/api/frete.js');
+  assert.strictEqual(frete46.taxaPorDistanciaKm(20), 30,
+    '[FALHA FASE46] Vitrine: 20 km estimados deveria ser R$ 30!');
+  assert.strictEqual(frete46.taxaPorDistanciaKm(20.01), null,
+    '[FALHA FASE46] Vitrine: acima de 20 km estimados deveria bloquear (null)!');
+  assert.ok(
+    pedidos46.includes("freteCotacao = { status: 'fora'"),
+    '[FALHA FASE46] Checkout da vitrine deveria manter o estado fora de área!'
+  );
+  console.log('    ✅ FASE 46 aprovada: admin cota pela mesma /api/frete, override livre, >20 km sem bloqueio no admin e bloqueado na vitrine.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–46 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 
