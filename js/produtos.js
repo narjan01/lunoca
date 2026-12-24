@@ -1313,7 +1313,7 @@ async function prepararUpload(input) {
     }
     console.warn('[Upload Produto] Storage direto falhou, tentando /api/upload-image:', storageError?.message);
 
-    // 2. Fallback via Cloudflare Functions (service role / imgbb)
+    // 2. Fallback via Cloudflare Functions (Supabase Storage via service role)
     const formData = new FormData();
     formData.append('image', file);
     const session = (await window.supabaseClient?.auth?.getSession())?.data?.session;
@@ -1327,7 +1327,7 @@ async function prepararUpload(input) {
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.ok && data.success && data.url) {
-      concluir(data.url, data.provider === 'imgbb' ? 'ImgBB' : 'servidor');
+      concluir(data.url, 'Supabase');
     } else {
       throw new Error(data.error || `Falha no upload (HTTP ${resp.status}).`);
     }

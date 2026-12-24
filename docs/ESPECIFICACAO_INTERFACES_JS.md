@@ -64,7 +64,7 @@ var produtoSendoVisto = null;    // Product object being viewed in modal
 - `salvarProdutoAdmin()` (async) - Upsert product to DB. If prod-id is empty, insert new. If set, update existing. Use `supabaseClient.from('produtos').upsert({...})`.
 - `renderizarProdutosAdmin()` - Build HTML list for #lista-produtos-admin.
 - `limparFormProduto()` - Clear all product form fields.
-- `prepararUpload(input)` - Upload image to ImgBB API, set #prod-img hidden input with returned URL.
+- `prepararUpload(input)` - Upload image to Supabase Storage bucket `produtos` (fallback `/api/upload-image`), set #prod-img hidden input with returned URL.
 
 ### pedidos.js
 - `enviarPedido()` (async) - Validate fields, insert order into `pedidos` table via supabase. Clear cart. Show success alert.
@@ -185,6 +185,6 @@ const { data: { session } } = await supabaseClient.auth.getSession();
 - Secondary: #ffb6c1 (pink)
 - Text: #5c4033 (brown)
 - Background: #fbf9ff (light purple)
-- Logo URL: https://i.ibb.co/nsxb8S8B/logo.jpg
+- Logo: `img/logo.jpg` (local)
 - Font: Poppins + Great Vibes (cursive for logo)
 - Default product image: https://via.placeholder.com/150/fbf9ff/c496f2?text=Doce
