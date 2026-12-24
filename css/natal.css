@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Tema de Natal TEMPORÁRIO da Lunoca (2026)
+   Módulo sazonal isolado: só é carregado por js/natal.js dentro da janela
+   01/12/2026–26/12/2026 (America/Sao_Paulo). Depois disso nada renderiza.
+   Para remover de vez: apagar css/natal.css + js/natal.js e a tag
+   <script defer src="js/natal.js..."> do index.html.
+   Identidade lilás/rosa preservada; Natal entra como acento
+   dourado / verde-pinheiro / vermelho suave.
+   ========================================================================== */
+
+/* Faixa natalina no topo (acima do header, rola junto com a página) */
+.natal-faixa {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  text-align: center;
+  padding: 10px 14px 11px;
+  color: #fff;
+  background: linear-gradient(100deg, #14532d 0%, #7e3fb8 55%, #9d2c4a 100%);
+  border-bottom: 2px solid #d4a373;
+  font-family: 'Poppins', sans-serif;
+}
+.natal-faixa-titulo {
+  display: block;
+  font-family: 'Great Vibes', cursive;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #ffe9b8;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.natal-faixa-texto {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.natal-faixa-texto strong { color: #ffe9b8; }
+
+/* Luzinhas no rodapé do header (decorativo, sem capturar toque) */
+.natal-luzinhas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 14px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  pointer-events: none;
+}
+.natal-luzinhas span {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: natal-pisca 1.6s ease-in-out infinite alternate;
+}
+.natal-luzinhas span:nth-child(4n+1) { color: #ffd166; }
+.natal-luzinhas span:nth-child(4n+2) { color: #ef476f; animation-delay: 0.4s; }
+.natal-luzinhas span:nth-child(4n+3) { color: #7bf1a8; animation-delay: 0.8s; }
+.natal-luzinhas span:nth-child(4n)   { color: #fca5b7; animation-delay: 1.2s; }
+@keyframes natal-pisca {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+/* Guirlanda discreta no topo do hero */
+.natal-guirlanda {
+  position: relative;
+  z-index: 1;
+  height: 16px;
+  margin: -8px -6px 10px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 8px 8px, #c0392b 3.5px, transparent 4.5px),
+    radial-gradient(circle at 34px 8px, #d4a373 3.5px, transparent 4.5px),
+    radial-gradient(circle at 60px 8px, #fca5b7 3.5px, transparent 4.5px);
+  background-size: 78px 16px;
+  background-repeat: repeat-x;
+  background-color: rgba(20, 83, 45, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(20, 83, 45, 0.25);
+  pointer-events: none;
+}
+body.natal-ativo .hero-boutique {
+  border-color: rgba(212, 163, 115, 0.55);
+  box-shadow: 0 10px 30px rgba(142, 78, 198, 0.12), 0 0 0 1px rgba(212, 163, 115, 0.25);
+}
+
+/* Neve: canvas fixo abaixo do header (z 100) e dos modais, sem capturar toque */
+.natal-neve {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .natal-faixa-titulo { font-size: 26px; }
+  .natal-faixa-texto { font-size: 12px; }
+}
+
+/* Quem prefere menos movimento: sem piscar (a neve nem é criada no JS) */
+@media (prefers-reduced-motion: reduce) {
+  .natal-luzinhas span { animation: none; opacity: 0.9; }
+}
