@@ -4491,6 +4491,28 @@ console.log('\n🧭 FASE 49: Tema de Natal temporário isolado, com expiração 
   console.log('    ✅ FASE 49 aprovada: tema natalino isolado, expira 26/12/2026, reduced-motion e sem hotlink.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–49 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+// ==========================================================================
+// FASE 50: Header mobile sem nome cortado (2026-12-24)
+// Causa raiz: .header-actions-group era position:absolute, fora do fluxo;
+// o logo centralizava ocupando a largura toda e o botão do carrinho cobria
+// o fim de "Lunoca" no mobile ("Luno…"). Ações no fluxo reservam o espaço.
+// ==========================================================================
+console.log('\n🧭 FASE 50: Header mobile — ações no fluxo, nome "Lunoca" inteiro...');
+{
+  const style50 = fs.readFileSync('css/style.css', 'utf-8');
+  const blocoAcoes50 = style50.match(/\.header-actions-group\s*\{([^}]*)\}/);
+  assert.ok(blocoAcoes50, '[FALHA FASE50] .header-actions-group sumiu do css/style.css!');
+  assert.ok(!/position:\s*absolute/.test(blocoAcoes50[1]),
+    '[FALHA FASE50] .header-actions-group voltou a position:absolute — o carrinho cobre o nome no mobile!');
+  assert.ok(/flex-shrink:\s*0/.test(blocoAcoes50[1]),
+    '[FALHA FASE50] .header-actions-group precisa de flex-shrink:0 para reservar o espaço dos botões!');
+  assert.ok(/@media \(max-width: 360px\)[\s\S]*?\.header-status-badge \{ display: none/.test(style50),
+    '[FALHA FASE50] Badge de status precisa sumir em ≤360px para o logo caber inteiro!');
+  assert.ok(/@media \(max-width: 320px\)[\s\S]*?\.header-logo \{ font-size: 20px/.test(style50),
+    '[FALHA FASE50] Logo precisa reduzir em ≤320px para caber com carrinho/conta!');
+  console.log('    ✅ FASE 50 aprovada: ações do header no fluxo, nome inteiro em 320/360px.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–50 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 

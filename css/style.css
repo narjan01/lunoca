@@ -1657,13 +1657,15 @@ select:focus {
 /* ==========================================================================
    Header Cart Icon & Micro-Interações
    ========================================================================== */
+/* Ações no fluxo do flex (não absolute): o espaço do carrinho/conta é
+   reservado e o nome "Lunoca" nunca centraliza por baixo dos botões.
+   Com position:absolute o logo ocupava a largura toda e, no mobile,
+   o botão do carrinho cobria o fim do nome ("Luno…"). */
 .header-actions-group {
   display: flex;
   align-items: center;
   gap: 8px;
-  position: absolute;
-  right: 0;
-  top: 5px;
+  flex-shrink: 0;
 }
 
 .header-cart-quick-btn {
@@ -2178,6 +2180,10 @@ img { max-width: 100%; }
 @media (max-width: 360px) {
   .header-status-badge { display: none !important; }
   .header-logo { justify-content: flex-start; }
+}
+@media (max-width: 320px) {
+  .header-logo { font-size: 20px; gap: 5px; }
+  .header-logo img { width: 32px; height: 32px; }
 }
 
 /* ==========================================================================
