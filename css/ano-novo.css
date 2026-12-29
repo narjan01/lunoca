@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Tema de Feliz Ano Novo 2027 TEMPORÁRIO da Lunoca
+   Módulo sazonal isolado: só é carregado por js/ano-novo.js dentro da janela
+   29/12/2026–02/01/2027 (America/Sao_Paulo). Depois disso nada renderiza.
+   Para remover de vez: apagar css/ano-novo.css + js/ano-novo.js e a tag
+   <script defer src="js/ano-novo.js..."> do index.html.
+   Identidade lilás/rosa preservada; Ano Novo entra como acento
+   dourado / prata / branco.
+   ========================================================================== */
+
+/* Faixa de Ano Novo no topo (acima do header, rola junto com a página) */
+.ano-novo-faixa {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  text-align: center;
+  padding: 10px 14px 11px;
+  color: #fff;
+  background: linear-gradient(100deg, #4c1d95 0%, #7e3fb8 50%, #b45309 115%);
+  border-bottom: 2px solid #d4a373;
+  font-family: 'Poppins', sans-serif;
+}
+.ano-novo-faixa-titulo {
+  display: block;
+  font-family: 'Great Vibes', cursive;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #ffe9b8;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.ano-novo-contagem {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 12px;
+  border: 1px solid rgba(255, 233, 184, 0.65);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffe9b8;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ano-novo-faixa-texto {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.ano-novo-faixa-texto strong { color: #ffe9b8; }
+
+/* Brilhos no rodapé do header (decorativo, sem capturar toque) */
+.ano-novo-brilhos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 14px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ano-novo-brilhos span {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: ano-novo-brilha 1.8s ease-in-out infinite alternate;
+}
+.ano-novo-brilhos span:nth-child(4n+1) { color: #ffd166; }
+.ano-novo-brilhos span:nth-child(4n+2) { color: #e2e8f0; animation-delay: 0.45s; }
+.ano-novo-brilhos span:nth-child(4n+3) { color: #ffffff; animation-delay: 0.9s; }
+.ano-novo-brilhos span:nth-child(4n)   { color: #fca5b7; animation-delay: 1.35s; }
+@keyframes ano-novo-brilha {
+  from { opacity: 0.3; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1.15); }
+}
+
+/* Fileira de estrelas douradas/prateadas no topo do hero */
+.ano-novo-estrelas {
+  position: relative;
+  z-index: 1;
+  height: 16px;
+  margin: -8px -6px 10px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 8px 8px, #ffd166 3.5px, transparent 4.5px),
+    radial-gradient(circle at 34px 8px, #e2e8f0 3px, transparent 4px),
+    radial-gradient(circle at 60px 8px, #ffffff 3.5px, transparent 4.5px);
+  background-size: 78px 16px;
+  background-repeat: repeat-x;
+  background-color: rgba(212, 163, 115, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(212, 163, 115, 0.3);
+  pointer-events: none;
+}
+body.ano-novo-ativo .hero-boutique {
+  border-color: rgba(212, 163, 115, 0.55);
+  box-shadow: 0 10px 30px rgba(142, 78, 198, 0.12), 0 0 0 1px rgba(212, 163, 115, 0.25);
+}
+
+/* Fogos/confete: canvas fixo abaixo do header (z 100) e dos modais, sem capturar toque */
+.ano-novo-fogos {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .ano-novo-faixa-titulo { font-size: 26px; }
+  .ano-novo-faixa-texto { font-size: 12px; }
+  .ano-novo-contagem { font-size: 11.5px; }
+}
+
+/* Quem prefere menos movimento: sem brilhar (os fogos nem são criados no JS) */
+@media (prefers-reduced-motion: reduce) {
+  .ano-novo-brilhos span { animation: none; opacity: 0.9; }
+}
