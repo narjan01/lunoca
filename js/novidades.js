@@ -20,9 +20,23 @@
     if (document.querySelector('link[data-novidades-css]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'css/novidades.css?v=20261229.1';
+    link.href = 'css/novidades.css?v=20261229.2';
     link.setAttribute('data-novidades-css', '1');
     document.head.appendChild(link);
+  }
+
+  // Story sem capa utilizável (vídeo sem thumbnail, mídia nula ou capa que
+  // falha ao carregar) vira card de marca clicável — nunca card em branco.
+  function marcaHtml() {
+    return '<span class="novidades-marca">' +
+      '<img class="novidades-marca-logo" src="img/logo.jpg" alt="">' +
+      '<span class="novidades-marca-nome">Lunoca</span>' +
+      '<span class="novidades-marca-cta">Ver no Instagram</span></span>';
+  }
+  function capaUtil(story) {
+    if (story.thumb) return story.thumb;
+    if (story.tipo !== 'video' && story.midia) return story.midia;
+    return null; // vídeo sem thumbnail: media_url não serve como <img>
   }
 
   var stories = [];
@@ -52,11 +66,14 @@
       palco.appendChild(video);
       var reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduzido) video.play().catch(function () { /* controles ficam disponíveis */ });
-    } else {
+    } else if (capaUtil(story)) {
       var img = document.createElement('img');
-      img.src = story.midia || story.thumb;
+      img.src = capaUtil(story);
       img.alt = 'Story da Lunoca Doceria';
+      img.addEventListener('error', function () { palco.innerHTML = marcaHtml(); });
       palco.appendChild(img);
+    } else {
+      palco.innerHTML = marcaHtml();
     }
     viz.querySelector('.novidades-contador').textContent =
       (indiceAtual + 1) + ' de ' + stories.length + ' · ' + seloTempo(story.publicado_em);
@@ -135,11 +152,22 @@
       card.setAttribute('role', 'listitem');
       card.setAttribute('aria-label',
         'Abrir story ' + (story.tipo === 'video' ? 'em vídeo' : 'em foto') + ', ' + seloTempo(story.publicado_em));
-      var capa = document.createElement('img');
-      capa.src = story.thumb || story.midia;
-      capa.alt = '';
-      capa.loading = 'lazy';
-      card.appendChild(capa);
+      var capaUrl = capaUtil(story);
+      if (capaUrl) {
+        var capa = document.createElement('img');
+        capa.src = capaUrl;
+        capa.alt = '';
+        capa.loading = 'lazy';
+        capa.addEventListener('error', function () {
+          card.classList.add('novidades-card-marca');
+          capa.remove();
+          card.insertAdjacentHTML('afterbegin', marcaHtml());
+        });
+        card.appendChild(capa);
+      } else {
+        card.classList.add('novidades-card-marca');
+        card.innerHTML = marcaHtml();
+      }
       var selo = document.createElement('span');
       selo.className = 'novidades-selo';
       selo.textContent = seloTempo(story.publicado_em);

@@ -43,8 +43,8 @@ export function normalizarStory(item, agoraMs) {
   const thumb = typeof item.thumbnail_url === 'string' && item.thumbnail_url
     ? item.thumbnail_url
     : (tipo === 'foto' ? midia : null);
-  // Sem mídia e sem capa não há o que mostrar (ex.: vídeo protegido sem thumb).
-  if (!midia && !thumb) return null;
+  // Sem mídia e sem capa o story CONTINUA na lista: o front mostra card de
+  // marca clicável pro permalink (nunca card em branco, nenhum story some).
 
   return {
     id: String(item.id || ''),

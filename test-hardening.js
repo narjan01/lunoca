@@ -4552,6 +4552,10 @@ console.log('\n🧭 FASE 51: Novidades/stories ao vivo — token server-side, fi
     '[FALHA FASE51] Cards 9:16/reduced-motion das novidades sumiram do CSS!');
   assert.ok(!/url\(https?:/.test(css51),
     '[FALHA FASE51] CSS de novidades não pode usar recurso externo (hotlink)!');
+  assert.ok(js51.includes('novidades-card-marca') && js51.includes('capaUtil') && css51.includes('.novidades-marca'),
+    '[FALHA FASE51] Story sem capa precisa virar card de marca, nunca card em branco!');
+  assert.ok(!js51.includes('story.thumb || story.midia'),
+    '[FALHA FASE51] Capa não pode usar media_url de vídeo como imagem (card em branco)!');
   assert.ok(index51.includes('js/novidades.js'),
     '[FALHA FASE51] index.html perdeu a tag do módulo de novidades!');
   console.log('    ✅ FASE 51 aprovada: stories ao vivo server-side, token fora do front, seção oculta sem story.');
