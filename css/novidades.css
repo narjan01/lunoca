@@ -163,3 +163,41 @@ body.novidades-aberto { overflow: hidden; }
   .novidades-fileira { scroll-behavior: auto; }
   .novidades-card { transition: none; }
 }
+
+/* Card de marca: story sem capa utilizável, nunca em branco */
+.novidades-card-marca {
+  background: linear-gradient(165deg, #6d28a8 0%, #c2187a 62%, #d4a373 130%);
+}
+.novidades-marca {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #fff;
+}
+.novidades-palco .novidades-marca { position: relative; height: 100%; }
+.novidades-marca-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #d4a373;
+}
+.novidades-marca-nome {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.novidades-marca-cta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
