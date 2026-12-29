@@ -4520,6 +4520,43 @@ console.log('\n🧭 FASE 50: Header mobile — ações no fluxo, nome "Lunoca" i
   console.log('    ✅ FASE 50 aprovada: ações do header no fluxo, nome inteiro em 320/360px.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–50 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+
+// ==========================================================================
+// FASE 51: Novidades — stories ao vivo do Instagram (2026-12-29)
+// Decisão do Narjan: só stories das últimas 24h, sem banco. Token da Página
+// fica no secret do Cloudflare e só é usado server-side em /api/novidades;
+// front nunca vê token. Sem story/erro, a seção não aparece.
+// ==========================================================================
+console.log('\n🧭 FASE 51: Novidades/stories ao vivo — token server-side, filtro 24h, seção oculta vazia...');
+{
+  assert.ok(fs.existsSync('functions/api/novidades.js') && fs.existsSync('js/novidades.js') && fs.existsSync('css/novidades.css'),
+    '[FALHA FASE51] Módulo de novidades incompleto (function/js/css)!');
+  const fn51 = fs.readFileSync('functions/api/novidades.js', 'utf-8');
+  const js51 = fs.readFileSync('js/novidades.js', 'utf-8');
+  const css51 = fs.readFileSync('css/novidades.css', 'utf-8');
+  const index51 = fs.readFileSync('index.html', 'utf-8');
+
+  assert.ok(fn51.includes('META_PAGE_ACCESS_TOKEN') && fn51.includes('META_IG_USER_ID') && fn51.includes('/stories'),
+    '[FALHA FASE51] /api/novidades precisa ler os secrets META e a edge /stories!');
+  assert.ok(fn51.includes('24 * 60 * 60 * 1000') && fn51.includes('filtrarStories'),
+    '[FALHA FASE51] Filtro de 24h dos stories ao vivo sumiu!');
+  assert.ok(!/console\.(log|error|warn)/.test(fn51),
+    '[FALHA FASE51] /api/novidades não pode logar (risco de vazar token/URL da Meta)!');
+  assert.ok(!js51.includes('META_') && !js51.includes('access_token') && !index51.includes('META_PAGE_ACCESS_TOKEN'),
+    '[FALHA FASE51] Token/secret da Meta vazou para o front!');
+  assert.ok(js51.includes("fetch('/api/novidades'") && js51.includes('stories.length > 0'),
+    '[FALHA FASE51] Front precisa buscar /api/novidades e só montar a seção com story!');
+  assert.ok(js51.includes('Novidades da Lunoca') && js51.includes('Ver no Instagram') && js51.includes('Escape'),
+    '[FALHA FASE51] Seção/visualizador de novidades perdeu título, link ou fechar no ESC!');
+  assert.ok(css51.includes('aspect-ratio: 9 / 16') && css51.includes('prefers-reduced-motion'),
+    '[FALHA FASE51] Cards 9:16/reduced-motion das novidades sumiram do CSS!');
+  assert.ok(!/url\(https?:/.test(css51),
+    '[FALHA FASE51] CSS de novidades não pode usar recurso externo (hotlink)!');
+  assert.ok(index51.includes('js/novidades.js'),
+    '[FALHA FASE51] index.html perdeu a tag do módulo de novidades!');
+  console.log('    ✅ FASE 51 aprovada: stories ao vivo server-side, token fora do front, seção oculta sem story.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–51 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 

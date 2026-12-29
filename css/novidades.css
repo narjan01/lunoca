@@ -1,0 +1,165 @@
+/* Novidades da Lunoca — stories ao vivo (módulo isolado, lilás/rosa + dourado) */
+.novidades-secao {
+  max-width: 1100px;
+  margin: 18px auto 6px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+.novidades-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.novidades-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #6d28a8;
+}
+.novidades-perfil {
+  color: #c2187a;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.novidades-fileira {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.novidades-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 126px;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 2px solid #d4a373;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f3e8ff, #ffe4f1);
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.novidades-card:focus-visible {
+  outline: 3px solid #6d28a8;
+  outline-offset: 2px;
+}
+.novidades-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.novidades-selo {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(74, 20, 110, 0.82);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.novidades-play {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(194, 24, 122, 0.9);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 26px;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .novidades-card { width: 150px; }
+}
+
+/* Visualizador em tela cheia */
+body.novidades-aberto { overflow: hidden; }
+.novidades-visualizador {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(26, 8, 40, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.novidades-palco {
+  max-height: calc(100dvh - 110px);
+  aspect-ratio: 9 / 16;
+  max-width: min(92vw, calc((100dvh - 110px) * 9 / 16));
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid #d4a373;
+  background: #000;
+}
+.novidades-palco img,
+.novidades-palco video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.novidades-fechar,
+.novidades-anterior,
+.novidades-proximo {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.novidades-fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.novidades-anterior:disabled,
+.novidades-proximo:disabled { opacity: 0.3; cursor: default; }
+.novidades-fechar:focus-visible,
+.novidades-anterior:focus-visible,
+.novidades-proximo:focus-visible,
+.novidades-link-instagram:focus-visible {
+  outline: 3px solid #d4a373;
+  outline-offset: 2px;
+}
+.novidades-rodape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #fff;
+  font-size: 0.9rem;
+}
+.novidades-link-instagram {
+  color: #ffd9ec;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #c2187a;
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .novidades-fileira { scroll-behavior: auto; }
+  .novidades-card { transition: none; }
+}
