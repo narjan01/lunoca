@@ -23,4 +23,4 @@ compatibility_date = "2025-01-01"
 crons = ["*/5 * * * *"]
 
 [vars]
-APP_BASE_URL = "https://lunocadoceria.com.br"
+APP_BASE_URL = "https://www.lunocadoceria.com.br"
