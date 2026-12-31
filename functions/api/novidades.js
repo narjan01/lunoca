@@ -90,9 +90,15 @@ export async function onRequestGet(context) {
     if (metaRes.ok) {
       const dados = await metaRes.json().catch(() => null);
       stories = filtrarStories(dados && dados.data, Date.now());
+    } else {
+      // Log só no servidor (painel Cloudflare): motivo exato sem expor token.
+      const erro = await metaRes.text().catch(() => '');
+      console.error('Meta API erro:', metaRes.status, erro.slice(0, 500));
+      return resposta([]); // sem cache: próxima visita tenta de novo
     }
-  } catch (_) {
-    stories = []; // falha segura: seção some, site segue normal
+  } catch (e) {
+    console.error('Meta API exceção:', e && e.message);
+    return resposta([]);
   }
 
   const res = resposta(stories);
