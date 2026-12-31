@@ -5,8 +5,12 @@
 # Este Worker mínimo (handler `scheduled`) chama a rota
 #   https://<APP_BASE_URL>/api/cron/expire-orders
 # com `Authorization: Bearer <CRON_SECRET>` a cada 5 minutos.
+# No mesmo ciclo, ele também chama os dispatchers das filas de comunicação:
+#   https://<APP_BASE_URL>/api/whatsapp/dispatcher
+#   https://<APP_BASE_URL>/api/email/dispatcher
 #
-# Deploy:
+# Deploy: conectado ao Git (root workers/cron-expire-orders); push na main
+# dispara a compilação no Cloudflare Workers Builds.
 #   cd workers/cron-expire-orders
 #   npx wrangler secret put CRON_SECRET      # mesmo valor configurado no Pages
 #   npx wrangler deploy
