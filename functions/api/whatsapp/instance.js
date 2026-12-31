@@ -149,7 +149,7 @@ export async function onRequestPost(context) {
             token: '',
             qrcode: true,
             integration: 'WHATSAPP-BAILEYS',
-            reject_call: false,
+            rejectCall: false,
             msgCall: ''
           })
         });
@@ -158,7 +158,7 @@ export async function onRequestPost(context) {
           const createErr = await createRes.json().catch(() => ({}));
           return new Response(JSON.stringify({
             success: false,
-            error: createErr.message || 'Erro ao criar instância na Evolution API.'
+            error: (Array.isArray(createErr.message) ? createErr.message.join('; ') : createErr.message) || createErr.error || `Erro ao criar instância na Evolution API (HTTP ${createRes.status}).`
           }), {
             status: createRes.status,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
