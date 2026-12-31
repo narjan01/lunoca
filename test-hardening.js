@@ -4561,6 +4561,51 @@ console.log('\n🧭 FASE 51: Novidades/stories ao vivo — token server-side, fi
   console.log('    ✅ FASE 51 aprovada: stories ao vivo server-side, token fora do front, seção oculta sem story.');
 }
 
-console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–51 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
+
+// ==========================================================================
+// FASE 52: E-mail transacional via Brevo (2026-12-31)
+// Outbox espelhando o WhatsApp (migration 053). Sem BREVO_API_KEY o
+// dispatcher responde 503 e nada é marcado como enviado (sem simulação).
+// ==========================================================================
+console.log('\n🧭 FASE 52: E-mail transacional — outbox, Brevo, sem simulação silenciosa...');
+{
+  assert.ok(fs.existsSync('functions/api/email/dispatcher.js') &&
+    fs.existsSync('supabase/migrations/053_email_transacional_outbox.sql'),
+    '[FALHA FASE52] Módulo de e-mail incompleto (dispatcher/migration 053)!');
+  const fn52 = fs.readFileSync('functions/api/email/dispatcher.js', 'utf-8');
+  const mig52 = fs.readFileSync('supabase/migrations/053_email_transacional_outbox.sql', 'utf-8');
+  const cron52 = fs.readFileSync('workers/cron-expire-orders/index.js', 'utf-8');
+
+  assert.ok(fn52.includes('https://api.brevo.com/v3/smtp/email') && fn52.includes("'api-key': brevoKey"),
+    '[FALHA FASE52] Dispatcher precisa enviar pela API do Brevo com header api-key!');
+  assert.ok(fn52.includes('BREVO_API_KEY_MISSING') && fn52.includes('status: 503'),
+    '[FALHA FASE52] Sem BREVO_API_KEY o dispatcher precisa responder 503 sem tocar na fila!');
+  assert.ok(!/simulated|simulacao/i.test(fn52),
+    '[FALHA FASE52] E-mail não pode ter modo simulado marcando como enviado!');
+  assert.ok(fn52.includes('pedidos@lunocadoceria.com.br') && fn52.includes('Lunoca Doceria Gourmet'),
+    '[FALHA FASE52] Remetente precisa ser pedidos@lunocadoceria.com.br / Lunoca Doceria Gourmet!');
+  assert.ok(fn52.includes('CRON_SECRET') && fn52.includes('SUPABASE_SERVICE_ROLE_KEY'),
+    '[FALHA FASE52] Auth do dispatcher precisa espelhar o WhatsApp (CRON_SECRET/service_role)!');
+  assert.ok(!/xkeysib-|BREVO_API_KEY\s*=\s*['"][^'"]+['"]/.test(fn52),
+    '[FALHA FASE52] Chave do Brevo hardcoded no dispatcher!');
+  assert.ok(mig52.includes('comunicacao_email_outbox') && mig52.includes('chave_idempotencia VARCHAR(150) NOT NULL UNIQUE'),
+    '[FALHA FASE52] Outbox de e-mail precisa de chave de idempotência única!');
+  for (const tipo of ['PEDIDO_CRIADO','PAGAMENTO_CONFIRMADO','PEDIDO_PRONTO','SAIU_PARA_ENTREGA','PEDIDO_ENTREGUE','PEDIDO_RETIRADO','ORCAMENTO_APROVADO']) {
+    assert.ok(mig52.includes(tipo), `[FALHA FASE52] Evento ${tipo} sumiu da migration 053!`);
+  }
+  assert.ok(mig52.includes('email_destinatario_valido') && mig52.includes('@lunocadoceria.com.br'),
+    '[FALHA FASE52] Placeholder interno não pode receber disparo de e-mail!');
+  assert.ok(mig52.includes('email_escape_html') && mig52.includes('#8E5CD9') && mig52.includes('(83) 99636-4748'),
+    '[FALHA FASE52] Template precisa de escape HTML, identidade lilás e WhatsApp da loja!');
+  assert.ok(mig52.includes('EXCEPTION WHEN OTHERS') && mig52.includes('ENABLE ROW LEVEL SECURITY'),
+    '[FALHA FASE52] Trigger não pode bloquear pedido e outbox precisa de RLS!');
+  assert.ok(mig52.includes('REVOKE ALL ON FUNCTION public.email_obter_proximos_envios'),
+    '[FALHA FASE52] RPCs de e-mail precisam ser revogadas de anon/authenticated!');
+  assert.ok(cron52.includes('/api/email/dispatcher'),
+    '[FALHA FASE52] Cron worker precisa chamar o dispatcher de e-mail!');
+  console.log('    ✅ FASE 52 aprovada: outbox/Brevo, 503 sem chave, placeholders fora, cron ligado.');
+}
+
+console.log('\n🎉 TODOS OS TESTES PASSARAM COM SUCESSO! 100% das verificações automatizadas das Fases 1–52 foram aprovadas.\n   ℹ️  Estas verificações são ESTRUTURAIS. Para provas de concorrência/idempotência rode: npm run test:integration');
 
 
