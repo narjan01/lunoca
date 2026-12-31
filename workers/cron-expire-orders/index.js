@@ -53,5 +53,22 @@ async function disparar(env, origem) {
     console.warn(`[cron:${origem}:whatsapp] Erro de conexão com dispatcher:`, errWa.message);
   }
 
-  return { status: res.status, expire: data, whatsapp: dataWa };
+  // 3. Dispatcher assíncrono de E-mail Outbox (Brevo)
+  let dataEmail = null;
+  try {
+    const resEmail = await fetch(`${env.APP_BASE_URL}/api/email/dispatcher`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${env.CRON_SECRET}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'lunoca-cron-worker'
+      }
+    });
+    dataEmail = await resEmail.json().catch(() => ({}));
+    console.log(`[cron:${origem}:email] status=${resEmail.status}`, JSON.stringify(dataEmail));
+  } catch (errEmail) {
+    console.warn(`[cron:${origem}:email] Erro de conexão com dispatcher:`, errEmail.message);
+  }
+
+  return { status: res.status, expire: data, whatsapp: dataWa, email: dataEmail };
 }
