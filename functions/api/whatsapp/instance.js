@@ -149,7 +149,7 @@ export async function onRequestPost(context) {
             token: '',
             qrcode: true,
             integration: 'WHATSAPP-BAILEYS',
-            rejectCall: false,
+            reject_call: false,
             msgCall: ''
           })
         });
@@ -158,7 +158,7 @@ export async function onRequestPost(context) {
           const createErr = await createRes.json().catch(() => ({}));
           return new Response(JSON.stringify({
             success: false,
-            error: (Array.isArray(createErr.message) ? createErr.message.join('; ') : createErr.message) || createErr.error || `Erro ao criar instância na Evolution API (HTTP ${createRes.status}).`
+            error: createErr.message || 'Erro ao criar instância na Evolution API.'
           }), {
             status: createRes.status,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -174,8 +174,8 @@ export async function onRequestPost(context) {
       const connectData = await connectRes.json().catch(() => ({}));
       let qrBase64 = connectData?.base64 || connectData?.qrcode?.base64 || connectData?.code || '';
 
-      if (qrBase64 && qrBase64.startsWith('data:image/')) {
-        qrBase64 = qrBase64.split(',')[1] || qrBase64;
+      if (qrBase64 && !qrBase64.startsWith('data:image/')) {
+        qrBase64 = `data:image/png;base64,${qrBase64}`;
       }
 
       const isConnected = connectData?.instance?.state === 'open' || connectData?.state === 'open';
